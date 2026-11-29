@@ -48,9 +48,16 @@ class TestNames:
     def test_pyscheduler_joins_before_pystack(self) -> None:
         """PyScheduler is in the series, after what it uses and before PyStack, which uses it."""
         names = [p.name for p in SERIES]
-        assert names.index("PyScheduler") == names.index("PyStack") - 1
+        assert names.index("PyScheduler") < names.index("PyStack")
         assert set(_project("PyScheduler").builds_on) == {"PyNet", "PyWeb", "PyDB", "PyMQ"}
         assert "PyScheduler" in _project("PyStack").builds_on
+
+    def test_pycpu_joins_just_before_pystack(self) -> None:
+        """PyCPU, the computer underneath everything, comes after what it uses and right before PyStack."""
+        names = [p.name for p in SERIES]
+        assert names.index("PyCPU") == names.index("PyStack") - 1
+        assert set(_project("PyCPU").builds_on) == {"Pebble", "PyNet", "PyWeb"}
+        assert "PyCPU" in _project("PyStack").builds_on
 
 
 class TestProjectName:

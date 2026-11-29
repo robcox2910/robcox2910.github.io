@@ -74,7 +74,7 @@ HOME_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         "Systems",
         ("pycrypt", "pynet", "pyweb", "pygit", "pysearch", "pymq", "pyllm", "pyscheduler"),
     ),
-    ("Putting it together", ("pystack",)),
+    ("Putting it together", ("pycpu", "pystack")),
 )
 
 

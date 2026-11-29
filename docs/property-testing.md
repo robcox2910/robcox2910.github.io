@@ -52,4 +52,5 @@ In learning order, each with the rule its page walks through:
 - **[PyMQ](https://robcox2910.github.io/pymq/property-testing/)**: A saved queue loads back with every message, in the same delivery order.
 - **[PyLLM](https://robcox2910.github.io/pyllm/property-testing/)**: `backward()` gets the same slopes as nudging each number a little and measuring.
 - **[PyScheduler](https://robcox2910.github.io/pyscheduler/property-testing/)**: Whatever values you list on a cron dial, parsing gives back exactly those values, and the fire times come out once each, in order.
+- **[PyCPU](https://robcox2910.github.io/pycpu/property-testing/)**: Whatever state you start from, the gate engine and the fast engine agree on the whole machine after every step.
 - **[PyStack](https://robcox2910.github.io/pystack/property-testing/)**: Whatever a Pebble program stores with `kv_set`, the next run reads back exactly.

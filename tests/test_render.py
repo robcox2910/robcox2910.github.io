@@ -37,7 +37,7 @@ def load_mkdocs(text: str) -> Any:
 
 
 SERIES = load_series()
-SERIES_COUNT = 18
+SERIES_COUNT = 19
 PEBBLE = SERIES[1]
 PYDB = SERIES[2]
 SERIES_START = "<!-- series:start -->"
