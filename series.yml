@@ -158,6 +158,15 @@ projects:
     topics: [scheduler, job-scheduler, cron, workflow, automation]
     property: "Whatever values you list on a cron dial, parsing gives back exactly those values, and the fire times come out once each, in order."
     builds_on: [PyDB, PyNet, PyWeb, PyMQ]
+  - name: PyCPU
+    repo: pycpu
+    folder: pycpu
+    package: fromscratch-pycpu
+    teaches: Computers from logic gates
+    description: "Build your own computer in Python from nothing but NAND gates: adders, an ALU, memory and a 16-bit CPU that runs Pebble, with a Cockpit to watch every gate."
+    topics: [cpu, computer-architecture, logic-gates, nand, simulator, assembly]
+    property: "Whatever state you start from, the gate engine and the fast engine agree on the whole machine after every step."
+    builds_on: [Pebble, PyNet, PyWeb]
   - name: PyStack
     repo: pystack
     folder: pystack
@@ -184,3 +193,4 @@ projects:
       - PyMQ
       - PyLLM
       - PyScheduler
+      - PyCPU

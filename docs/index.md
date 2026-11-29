@@ -6,7 +6,7 @@ description: "Build real systems from scratch in Python: an operating system, a 
 
 **Ever wondered what's really going on inside your computer?** How does it run lots of programs at once? How does a search box find one word in a million pages? How does a chatbot write a sentence? Here you build each of those things yourself, one small step at a time, and find out.
 
-A series of 18 projects that build real things from scratch, so you can see how they work. They're all free, and written for curious people aged 12 and up.
+A series of 19 projects that build real things from scratch, so you can see how they work. They're all free, and written for curious people aged 12 and up.
 
 ## Why build it yourself?
 
@@ -109,9 +109,13 @@ Pick **PyOS** (a pretend computer you can switch on and type into) or **Pebble**
 
 <div class="grid cards" markdown>
 
+- **[PyCPU](https://robcox2910.github.io/pycpu/)**
+
+    Computers from logic gates. Builds on Pebble, PyNet, PyWeb. [Source](https://github.com/robcox2910/pycpu)
+
 - **[PyStack](https://robcox2910.github.io/pystack/)**
 
-    Full-stack integration. Builds on PyOS, Pebble, PyDB, PyKV, PyDocDB, PyGraphDB, PyTSDB, PyVecDB, PyColDB, PyCrypt, PyNet, PyWeb, PyGit, PySearch, PyMQ, PyLLM, PyScheduler. [Source](https://github.com/robcox2910/pystack)
+    Full-stack integration. Builds on PyOS, Pebble, PyDB, PyKV, PyDocDB, PyGraphDB, PyTSDB, PyVecDB, PyColDB, PyCrypt, PyNet, PyWeb, PyGit, PySearch, PyMQ, PyLLM, PyScheduler, PyCPU. [Source](https://github.com/robcox2910/pystack)
 
 </div>
 
