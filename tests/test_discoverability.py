@@ -17,11 +17,13 @@ from series.sync import (
     HUB_FILES,
     HUB_REPO,
     ROBOTS_TXT,
+    SITEMAP_INDEX,
     About,
     about_drift,
     about_settings,
     render_home,
     render_robots,
+    render_sitemap_index,
 )
 
 SERIES = load_series()
@@ -170,18 +172,55 @@ class TestRobots:
     """The hub's robots.txt lets every crawler in and names every sitemap."""
 
     def test_allows_everything_and_lists_every_sitemap(self) -> None:
-        """One sitemap line for the hub, then one per project in series order."""
+        """The hub's sitemap, one per project in series order, then the sitemap index."""
         lines = render_robots(SERIES).splitlines()
         assert lines[:2] == ["User-agent: *", "Allow: /"]
         sitemaps = [line.removeprefix("Sitemap: ") for line in lines if line.startswith("Sitemap:")]
         assert sitemaps == [
             "https://robcox2910.github.io/sitemap.xml",
             *(f"{p.site_url}sitemap.xml" for p in SERIES),
+            "https://robcox2910.github.io/sitemap_index.xml",
         ]
 
     def test_robots_is_a_hub_file(self) -> None:
         """``series hub`` writes it, so the hub's drift test covers it."""
         assert ROBOTS_TXT in HUB_FILES
+
+    def test_robots_also_names_the_sitemap_index(self) -> None:
+        """Crawlers that read robots.txt find the one-stop index too."""
+        assert "Sitemap: https://robcox2910.github.io/sitemap_index.xml" in render_robots(SERIES)
+
+
+class TestSitemapIndex:
+    """One sitemap index at the site root points at every site's sitemap.
+
+    Search Console then needs a single submission instead of one per project.
+    """
+
+    def test_lists_the_hub_and_every_project_sitemap(self) -> None:
+        """The index names the hub's sitemap, then each project's, in series order."""
+        index = render_sitemap_index(SERIES)
+        locations = [
+            line.strip().removeprefix("<loc>").removesuffix("</loc>")
+            for line in index.splitlines()
+            if "<loc>" in line
+        ]
+        assert locations == [
+            "https://robcox2910.github.io/sitemap.xml",
+            *(f"{p.site_url}sitemap.xml" for p in SERIES),
+        ]
+
+    def test_is_a_sitemap_index_document(self) -> None:
+        """It declares XML, uses the sitemaps.org root and holds one entry per sitemap."""
+        index = render_sitemap_index(SERIES)
+        assert index.startswith('<?xml version="1.0" encoding="UTF-8"?>\n')
+        assert '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' in index
+        assert index.rstrip().endswith("</sitemapindex>")
+        assert index.count("<sitemap>") == index.count("</sitemap>") == len(SERIES) + 1
+
+    def test_sitemap_index_is_a_hub_file(self) -> None:
+        """``series hub`` writes it, so the hub's drift test covers it."""
+        assert SITEMAP_INDEX in HUB_FILES
 
 
 class TestAbout:
