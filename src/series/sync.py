@@ -60,10 +60,12 @@ HUB_FILES = (
     "docs/index.md",
     "docs/property-testing.md",
     "docs/robots.txt",
+    "docs/sitemap_index.xml",
     OVERRIDES_MAIN,
 )
 HUB_REPO = f"{GITHUB_OWNER}.github.io"
 ROBOTS_TXT = "docs/robots.txt"
+SITEMAP_INDEX = "docs/sitemap_index.xml"
 
 # The home page's learning-path groups. Every project in series.yml must be in
 # exactly one group: a new project goes here too, or `series hub` fails.
@@ -340,11 +342,33 @@ def render_robots(series: list[Project]) -> str:
     """Return the site's ``robots.txt``: let every crawler in, and list every sitemap.
 
     It sits at the root of the hub site, which is the root of the whole
-    domain, so it is the one robots file crawlers read for all 18 sites.
+    domain, so it is the one robots file crawlers read for every site in
+    the series. It names the sitemap index as well as each sitemap.
     """
-    sitemaps = [f"{SITE_ROOT}/sitemap.xml", *(f"{p.site_url}sitemap.xml" for p in series)]
+    sitemaps = [*_sitemap_urls(series), f"{SITE_ROOT}/sitemap_index.xml"]
     lines = ["User-agent: *", "Allow: /", "", *(f"Sitemap: {url}" for url in sitemaps)]
     return "\n".join(lines) + "\n"
+
+
+def _sitemap_urls(series: list[Project]) -> list[str]:
+    """Return the hub's sitemap address, then each project's, in series order."""
+    return [f"{SITE_ROOT}/sitemap.xml", *(f"{p.site_url}sitemap.xml" for p in series)]
+
+
+def render_sitemap_index(series: list[Project]) -> str:
+    """Return a sitemap index that points at every site's sitemap.
+
+    Every project is its own small site under the same domain, each with
+    its own ``sitemap.xml``. One index at the root lets Search Console take
+    a single submission for all of them.
+    """
+    entries = [f"  <sitemap>\n    <loc>{url}</loc>\n  </sitemap>" for url in _sitemap_urls(series)]
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(entries)
+        + "\n</sitemapindex>\n"
+    )
 
 
 def _plan_hub(root: Path, series: list[Project]) -> dict[str, str]:
@@ -354,6 +378,7 @@ def _plan_hub(root: Path, series: list[Project]) -> dict[str, str]:
         "docs/index.md": render_home(series),
         "docs/property-testing.md": render_property_page(series),
         ROBOTS_TXT: render_robots(series),
+        SITEMAP_INDEX: render_sitemap_index(series),
         OVERRIDES_MAIN: overrides_main(),
     }
     readme = _read(root / "README.md") or "# Series home\n"
