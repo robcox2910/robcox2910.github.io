@@ -8,6 +8,7 @@ import pytest
 import series.sync as sync_module
 from series.blocks import BlockError
 from series.config import Project, load_series
+from series.glossary import SeeLink, Term, load_glossary
 from series.render import TEMPLATES
 from series.sync import (
     SyncError,
@@ -465,3 +466,65 @@ def test_unchanged_lock_is_not_listed_as_changed(
     monkeypatch.setattr(sync_module, "_run", run)
     sync_module._refresh_lock(clone, result)
     assert "uv.lock" not in result.changed
+
+
+def _glossary_linking(page: str) -> list[Term]:
+    """Return a one-term glossary that links ``page`` in PyDB and a page in PyKV."""
+    see = (SeeLink("PyDB", page), SeeLink("PyKV", "concepts/basics.md"))
+    return [Term("Index", "A lookup list.", "", see)]
+
+
+def test_check_reports_a_missing_glossary_page(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A page the glossary links but the clone lacks would be a broken link on the hub."""
+    _check_runner(monkeypatch, on_standard=True, stale=False)
+    glossary = _glossary_linking("concepts/indexes.md")
+    assert sync_module._sync_one(PYDB, SERIES, tmp_path, check=True, glossary=glossary) is True
+    out = capsys.readouterr().out
+    assert "pydb: drift in docs/concepts/indexes.md (missing, but the hub's glossary links it)" in (
+        out
+    )
+
+
+def test_check_is_clean_when_glossary_pages_exist(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A glossary link to a page the clone has is fine, and other projects' links are ignored."""
+    _check_runner(monkeypatch, on_standard=True, stale=False)
+    glossary = _glossary_linking("tutorial.md")
+    assert sync_module._sync_one(PYDB, SERIES, tmp_path, check=True, glossary=glossary) is False
+    assert "pydb: clean" in capsys.readouterr().out
+
+
+def test_sync_check_loads_the_glossary(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """``series sync --check`` hands every project the hub's glossary to check against."""
+    seen: list[list[Term]] = []
+
+    def fake_sync_one(
+        project: Project,  # noqa: ARG001
+        series: list[Project],  # noqa: ARG001
+        scratch: Path,  # noqa: ARG001
+        *,
+        check: bool,  # noqa: ARG001
+        glossary: list[Term],
+    ) -> bool:
+        seen.append(glossary)
+        return False
+
+    monkeypatch.setenv("SERIES_SCRATCH", str(tmp_path))
+    monkeypatch.setattr(sync_module, "_sync_one", fake_sync_one)
+    assert main(["sync", "--check", "--repo", "pydb"]) == 0
+    assert seen == [load_glossary()]
+
+
+def test_sync_reports_a_broken_glossary(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A glossary that fails its checks stops the sync before any clone is made."""
+    bad = tmp_path / "glossary.yml"
+    bad.write_text("terms: nope\n", encoding="utf-8")
+    monkeypatch.setenv("SERIES_SCRATCH", str(tmp_path / "scratch"))
+    monkeypatch.setattr(sync_module, "GLOSSARY_FILE", bad)
+    assert main(["sync", "--check"]) == FAILED
+    assert "terms" in capsys.readouterr().err

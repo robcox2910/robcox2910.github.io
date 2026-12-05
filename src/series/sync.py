@@ -37,6 +37,7 @@ from series.config import (
     SeriesError,
     load_series,
 )
+from series.glossary import GLOSSARY_FILE, Term, load_glossary, pages_for, render_glossary_page
 from series.render import (
     NEXT_HEADING,
     OVERRIDES_MAIN,
@@ -67,6 +68,7 @@ HUB_FILES = (
     "docs/index.md",
     "docs/property-testing.md",
     "docs/tutorials.md",
+    "docs/glossary.md",
     "docs/robots.txt",
     "docs/sitemap_index.xml",
     OVERRIDES_MAIN,
@@ -74,6 +76,7 @@ HUB_FILES = (
 HUB_REPO = f"{GITHUB_OWNER}.github.io"
 ROBOTS_TXT = "docs/robots.txt"
 TUTORIALS_PAGE = "docs/tutorials.md"
+GLOSSARY_PAGE = "docs/glossary.md"
 TUTORIAL_FILE = TUTORIAL_PAGE
 STEP_HEADING = re.compile(r"^## Step \d+\b", re.MULTILINE)
 SITEMAP_INDEX = "docs/sitemap_index.xml"
@@ -223,7 +226,9 @@ HOME_START = (
     "on each card, or see them all on the [Build It Yourself](tutorials.md) page.\n\n"
     "Each card says what you build in everyday words, then gives its proper name, "
     'like "Relational databases", so you know what to look up later. Don\'t worry if '
-    "the proper names are new: every project explains them."
+    "the proper names are new: every project explains them, and the "
+    "[Glossary](glossary.md) gives a plain meaning for words that turn up in more "
+    "than one project."
 )
 
 
@@ -324,7 +329,7 @@ You can start with any tutorial you like, because each one stands on its
 own. They're listed below in learning order, the same order as the series,
 so if you're not sure where to begin, start at the top. "Builds on" says
 which earlier projects the full version uses, if you'd like to try those
-first.
+first. If a word is new, look it up in the [Glossary](glossary.md).
 
 """
 
@@ -478,6 +483,7 @@ def _plan_hub(root: Path, series: list[Project]) -> dict[str, str]:
         "docs/index.md": render_home(series),
         "docs/property-testing.md": render_property_page(series),
         TUTORIALS_PAGE: render_tutorials_page(series),
+        GLOSSARY_PAGE: render_glossary_page(load_glossary(GLOSSARY_FILE, series), series),
         ROBOTS_TXT: render_robots(series),
         SITEMAP_INDEX: render_sitemap_index(series),
         OVERRIDES_MAIN: overrides_main(),
@@ -583,6 +589,19 @@ def _tutorial_drift(clone: Path, project: Project) -> list[str]:
     return []
 
 
+def _glossary_drift(clone: Path, project: Project, glossary: list[Term]) -> list[str]:
+    """Return a note for each page the hub's glossary links that the clone does not have.
+
+    Like the tutorial check, this is where a renamed or deleted page shows up:
+    the hub cannot see the other repos, so its own tests cannot spot it.
+    """
+    return [
+        f"docs/{page} (missing, but the hub's glossary links it)"
+        for page in pages_for(glossary, project.name)
+        if not (clone / "docs" / page).is_file()
+    ]
+
+
 def _pr_body(result: SyncResult) -> str:
     lines = ["Brings this repo onto the shared series standard.", "", "## Changed files", ""]
     lines += [f"- `{path}`" for path in result.changed]
@@ -605,8 +624,19 @@ def _pr_body(result: SyncResult) -> str:
     return "\n".join([*lines, "", PR_TRAILER])
 
 
-def _sync_one(project: Project, series: list[Project], scratch: Path, *, check: bool) -> bool:
-    """Sync one project in a fresh clone; return whether it had drift."""
+def _sync_one(
+    project: Project,
+    series: list[Project],
+    scratch: Path,
+    *,
+    check: bool,
+    glossary: list[Term] | None = None,
+) -> bool:
+    """Sync one project in a fresh clone; return whether it had drift.
+
+    With ``check``, ``glossary`` (the hub's terms) says which of the clone's
+    docs pages must exist, because the hub's glossary page links them.
+    """
     clone = scratch / project.repo
     if clone.exists():
         msg = f"scratch clone exists ({clone}); remove it to re-run"
@@ -620,6 +650,7 @@ def _sync_one(project: Project, series: list[Project], scratch: Path, *, check: 
     if check:
         drift = _check_lock(clone, check_tree(clone, project, series))
         drift += _tutorial_drift(clone, project)
+        drift += _glossary_drift(clone, project, glossary or [])
         for path in drift:
             print(f"{project.repo}: drift in {path}")  # noqa: T201
         if not drift:
@@ -747,6 +778,12 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     if _is_local_checkout(scratch, series):
         print(f"error: {SCRATCH_ENV} must not be a local checkout", file=sys.stderr)  # noqa: T201
         return 2
+    try:
+        # Checked against series.yml itself, so a test's short project list still loads it.
+        glossary = load_glossary(GLOSSARY_FILE)
+    except SeriesError as exc:
+        print(f"error: {exc}", file=sys.stderr)  # noqa: T201
+        return 2
     scratch.mkdir(parents=True, exist_ok=True)
     chosen = [p for p in series if args.repo in (None, p.repo)]
     if not chosen:
@@ -756,7 +793,7 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     failed = False
     for project in chosen:
         try:
-            drifted.append(_sync_one(project, series, scratch, check=args.check))
+            drifted.append(_sync_one(project, series, scratch, check=args.check, glossary=glossary))
         except SyncError as exc:
             failed = True
             print(f"{project.repo}: {exc}", file=sys.stderr)  # noqa: T201

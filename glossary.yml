@@ -1,0 +1,598 @@
+# The series glossary: words that turn up in at least two projects.
+# `series hub` renders it as docs/glossary.md, in A to Z order.
+#
+# Each entry has:
+#   term        the word or phrase (its heading; the anchor is made from it)
+#   definition  one plain-English sentence, 30 words at most, British spelling,
+#               true to how the series uses the word
+#   like        optional everyday comparison, starting "Like " (20 words at most)
+#   see         pages that explain it properly: at least two different projects,
+#               one page each; `page` is the path inside that project's docs/
+#               folder on main (`series sync --check` reports a missing one)
+terms:
+  - term: Acknowledgement
+    definition: A short "got it" reply, so the sender knows something arrived safely and doesn't need to send it again.
+    like: Like signing for a parcel so the courier knows it was delivered.
+    see:
+      - project: PyOS
+        page: concepts/tcp.md
+      - project: PyNet
+        page: concepts/tcp.md
+      - project: PyMQ
+        page: concepts/leases-and-acks.md
+
+  - term: Aggregation
+    definition: Boiling lots of rows, documents or readings down to a summary, such as a count, a total, an average, the smallest or the largest.
+    like: Like working out the class average from everyone's test marks.
+    see:
+      - project: PyDB
+        page: concepts/aggregations.md
+      - project: PyDocDB
+        page: concepts/aggregation.md
+      - project: PyTSDB
+        page: concepts/aggregation.md
+
+  - term: Async and await
+    definition: A way to write a function that can pause with `await` while it waits for something, so the event loop can run other work in the meantime.
+    like: Like putting a bookmark in a recipe while the oven heats up, and cooking something else.
+    see:
+      - project: Pebble
+        page: concepts/async.md
+      - project: PyNet
+        page: concepts/tasks-and-await.md
+      - project: PyWeb
+        page: concepts/async-server.md
+
+  - term: Atomic
+    definition: Done all at once or not at all, so nobody ever sees it half finished, even when threads collide or the power goes off.
+    like: Like a swap of trading cards that either fully happens or doesn't happen at all.
+    see:
+      - project: PyKV
+        page: concepts/counters.md
+      - project: PyDB
+        page: concepts/transactions.md
+      - project: PyTSDB
+        page: concepts/saving-safely.md
+
+  - term: Backoff
+    definition: Waiting a little longer after each failed try before trying again, often doubling the wait, so something broken isn't swamped with attempts.
+    like: Like knocking on a door again, but waiting a bit longer each time.
+    see:
+      - project: PyNet
+        page: concepts/reconnecting.md
+      - project: PyMQ
+        page: concepts/retries-and-delays.md
+      - project: PyScheduler
+        page: concepts/retries-and-backoff.md
+
+  - term: Base64
+    definition: A way of writing any bytes, even a picture, using only 64 safe text characters, so it can travel through places that only accept text.
+    like: Like describing a picture in words so it fits in a letter.
+    see:
+      - project: PyNet
+        page: concepts/base64.md
+      - project: PyOS
+        page: concepts/filesystem.md
+
+  - term: Bit
+    definition: The smallest piece of computer data, a single 0 or 1. Eight bits make a byte, enough to store one English letter.
+    like: Like a light switch that is either off or on.
+    see:
+      - project: PyCPU
+        page: concepts/bits-and-binary.md
+      - project: PyCrypt
+        page: concepts/xor.md
+
+  - term: Bytecode
+    definition: A list of simple numbered instructions that a compiler makes from a program, ready for a virtual machine to follow one at a time.
+    like: Like a recipe rewritten as short numbered steps.
+    see:
+      - project: Pebble
+        page: concepts/compiler.md
+      - project: PyCPU
+        page: concepts/from-pebble-to-machine-code.md
+
+  - term: Checksum
+    definition: A number worked out from some data and kept alongside it, so you can work it out again later and spot if the data was damaged.
+    like: Like counting the sweets in a bag before and after it goes through the post.
+    see:
+      - project: PyNet
+        page: tutorial.md
+      - project: PyDB
+        page: concepts/torn-writes.md
+
+  - term: Client and server
+    definition: A server is a program that waits for others to connect and answers them; a client is the program that connects and asks.
+    like: Like a customer phoning a pizza shop to order.
+    see:
+      - project: PyOS
+        page: concepts/devices-and-networking.md
+      - project: PyNet
+        page: concepts/streams.md
+      - project: PyWeb
+        page: concepts/server.md
+
+  - term: Compaction
+    definition: Tidying saved data by rewriting it without the old, deleted or expired bits, so it takes less space and loads faster without changing any answer.
+    like: Like copying a messy notebook into a fresh one, leaving out everything crossed out.
+    see:
+      - project: PyKV
+        page: tutorial.md
+      - project: PyColDB
+        page: concepts/compaction.md
+
+  - term: Compiler
+    definition: A program that translates code people write into simpler instructions a machine can follow, such as Pebble into bytecode or into PyCPU's machine code.
+    like: Like a translator turning a story into another language.
+    see:
+      - project: Pebble
+        page: concepts/compiler.md
+      - project: PyCPU
+        page: concepts/from-pebble-to-machine-code.md
+
+  - term: Cookie
+    definition: A small note a website asks your browser to keep and send back on every visit, so the site can remember who you are between pages.
+    like: Like a festival wristband you show at every gate.
+    see:
+      - project: PyWeb
+        page: concepts/cookies-and-sessions.md
+      - project: PyScheduler
+        page: concepts/http-api.md
+
+  - term: Crash recovery
+    definition: Getting a program back to a sensible state after it stopped suddenly, usually by reading back the notes it wrote down before the crash.
+    like: Like reading the babysitter's notes when you get home to see what happened.
+    see:
+      - project: PyOS
+        page: concepts/filesystem.md
+      - project: PyDB
+        page: concepts/crash-recovery.md
+      - project: PyScheduler
+        page: concepts/recovery-and-catch-up.md
+
+  - term: Dead letter queue
+    definition: A separate place where messages or alerts that keep failing are put aside, so someone can look at them and try again instead of losing them.
+    like: Like the post office's returned-mail shelf.
+    see:
+      - project: PyMQ
+        page: concepts/dead-letter.md
+      - project: PyScheduler
+        page: concepts/routing-alerts.md
+
+  - term: DNS
+    definition: The Domain Name System, which turns a name like example.com into the numbered address computers use to find each other.
+    like: Like a phone book that turns a name into a phone number.
+    see:
+      - project: PyOS
+        page: concepts/devices-and-networking.md
+      - project: PyNet
+        page: concepts/dns.md
+
+  - term: Embedding
+    definition: A list of numbers standing for a token, word or picture, chosen so that things with similar meanings get similar numbers.
+    like: Like giving every word its own spot on a map of meaning.
+    see:
+      - project: PyVecDB
+        page: index.md
+      - project: PyLLM
+        page: concepts/embeddings.md
+
+  - term: Encryption
+    definition: Scrambling a message with a key so that only someone with the right key can unscramble it and read it.
+    like: Like a secret decoder ring.
+    see:
+      - project: PyCrypt
+        page: concepts/caesar.md
+      - project: PyNet
+        page: concepts/tls.md
+
+  - term: Event loop
+    definition: One loop that keeps a list of waiting jobs and runs each a little whenever it is ready, so one program can look after many things at once.
+    like: Like one waiter looking after lots of restaurant tables.
+    see:
+      - project: Pebble
+        page: concepts/async.md
+      - project: PyNet
+        page: concepts/event-loop.md
+      - project: PyWeb
+        page: concepts/async-server.md
+
+  - term: Graph
+    definition: A set of dots, called nodes, joined by lines, called edges, showing how things connect, such as friends who know each other or jobs that wait for others.
+    like: Like a map of who knows whom at a party.
+    see:
+      - project: PyGraphDB
+        page: concepts/nodes.md
+      - project: PyScheduler
+        page: concepts/graph-layout.md
+
+  - term: Hash
+    definition: A short fingerprint worked out from any data. The same data always gives the same hash, and the smallest change gives a completely different one.
+    like: Like a fingerprint that identifies a person without showing what they look like.
+    see:
+      - project: PyCrypt
+        page: concepts/hashing.md
+      - project: PyWeb
+        page: concepts/passwords.md
+      - project: PyGit
+        page: concepts/hashing.md
+
+  - term: Heartbeat
+    definition: A small "still here" message sent at regular times, so the other side can notice when a connection or helper has gone quiet.
+    like: Like checking in on a walkie-talkie every few minutes.
+    see:
+      - project: PyNet
+        page: concepts/heartbeats-and-reconnect.md
+      - project: PyScheduler
+        page: concepts/heartbeats.md
+
+  - term: HMAC
+    definition: A hash mixed with a secret key and sent with a message, so the receiver can check the message wasn't changed and came from someone with the key.
+    like: Like a wax seal only the sender's ring can make.
+    see:
+      - project: PyCrypt
+        page: concepts/hmac.md
+      - project: PyScheduler
+        page: concepts/signed-messages.md
+
+  - term: HTTP
+    definition: The rules browsers and web servers use to talk. The browser sends a request, like GET /about, and the server sends back a response.
+    like: Like writing a letter in a set format and getting a reply.
+    see:
+      - project: PyOS
+        page: concepts/devices-and-networking.md
+      - project: PyNet
+        page: concepts/http-client.md
+      - project: PyWeb
+        page: concepts/requests.md
+
+  - term: Idempotent
+    definition: Safe to do more than once. Doing it twice leaves things exactly as doing it once, so a repeat after a hiccup does no harm.
+    like: Like pressing a lift button that is already lit.
+    see:
+      - project: Pebble
+        page: concepts/formatter.md
+      - project: PyDB
+        page: concepts/outbox.md
+      - project: PyMQ
+        page: concepts/idempotency.md
+
+  - term: Index
+    definition: An extra lookup list that says where things are kept, so a search can jump straight to them instead of checking every single item.
+    like: Like the index at the back of a book.
+    see:
+      - project: PyDB
+        page: concepts/indexes.md
+      - project: PyDocDB
+        page: concepts/indexing.md
+      - project: PySearch
+        page: concepts/inverted-index.md
+
+  - term: JSON
+    definition: A plain-text way of writing data, with curly brackets for named values and square brackets for lists, that almost every programming language can read.
+    like: Like a form that any computer knows how to fill in and read.
+    see:
+      - project: PyDB
+        page: concepts/serializer.md
+      - project: PyKV
+        page: concepts/persistence.md
+      - project: PyNet
+        page: concepts/json-client.md
+
+  - term: Journal
+    definition: A diary file where a program writes down each change before making it, so after a crash it can read the diary back and finish or drop the work.
+    like: Like writing your plan in a notebook before you start, in case you're interrupted.
+    see:
+      - project: PyOS
+        page: concepts/filesystem.md
+      - project: PyDB
+        page: concepts/journal.md
+
+  - term: Key-value pair
+    definition: A name, called the key, joined to the information stored under it, called the value, so you can find the value by its name.
+    like: Like a name in a phone book and the number next to it.
+    see:
+      - project: Pebble
+        page: concepts/dicts.md
+      - project: PyKV
+        page: concepts/basics.md
+
+  - term: Lock
+    definition: A key that only one thread can hold at a time, so only one of them changes shared data at once while the others wait their turn.
+    like: Like the single key to a shared bathroom.
+    see:
+      - project: PyOS
+        page: concepts/synchronization.md
+      - project: PyDB
+        page: concepts/locks-and-threads.md
+      - project: PyNet
+        page: concepts/sync-primitives.md
+
+  - term: Packet
+    definition: A small parcel of data sent across a network, with addresses and other labels on the outside so it can find its way and be checked.
+    like: Like an envelope in the post.
+    see:
+      - project: PyOS
+        page: concepts/inter-machine-networking.md
+      - project: PyNet
+        page: concepts/tcp.md
+
+  - term: Parser
+    definition: The part of a program that reads text, such as code, SQL or a search, and works out its structure, often building a tree from it.
+    like: Like working out which words in a sentence are the nouns and the verbs.
+    see:
+      - project: Pebble
+        page: concepts/parser.md
+      - project: PyDB
+        page: concepts/sql-parser.md
+      - project: PySearch
+        page: concepts/query-parser.md
+
+  - term: Persistence
+    definition: Saving data to a file so it is still there after the program stops and starts again.
+    like: Like saving your game before switching off the console.
+    see:
+      - project: PyKV
+        page: concepts/persistence.md
+      - project: PyDocDB
+        page: concepts/persistence.md
+      - project: PyGraphDB
+        page: concepts/persistence.md
+
+  - term: Port
+    definition: A numbered door on a computer that network connections are made to, so one computer can run several servers at once.
+    like: Like a flat number in a big block of flats.
+    see:
+      - project: PyOS
+        page: concepts/devices-and-networking.md
+      - project: PyNet
+        page: concepts/streams.md
+      - project: PyWeb
+        page: concepts/server.md
+
+  - term: Process
+    definition: A program that is running, with its own memory, which the operating system gives turns on the CPU.
+    like: Like a pupil waiting for a turn at the whiteboard.
+    see:
+      - project: PyOS
+        page: concepts/processes.md
+      - project: PyNet
+        page: concepts/subprocesses.md
+
+  - term: Property-based testing
+    definition: Testing by stating a rule that must always be true, then letting a library called Hypothesis try lots of made-up inputs to find one that breaks it.
+    like: Like a mischievous tester pressing every button on a vending machine all night.
+    see:
+      - project: PyOS
+        page: property-testing.md
+      - project: Pebble
+        page: property-testing.md
+      - project: PyDB
+        page: property-testing.md
+
+  - term: Publish/subscribe
+    definition: Sending messages to a topic rather than to a person, so every subscriber to that topic gets a copy without the sender knowing who they are.
+    like: Like a newsletter that goes to everyone who signed up.
+    see:
+      - project: PyWeb
+        page: concepts/server-sent-events.md
+      - project: PyMQ
+        page: concepts/pubsub.md
+
+  - term: Query
+    definition: A question you ask a database, such as "which cards are rare?", written so the database can find exactly the matching data.
+    like: Like asking a librarian for every book by one author.
+    see:
+      - project: PyDB
+        page: concepts/query-engine.md
+      - project: PyDocDB
+        page: concepts/queries.md
+      - project: PyGraphDB
+        page: concepts/queries.md
+      - project: PyTSDB
+        page: concepts/queries.md
+
+  - term: Queue
+    definition: A line where things wait their turn, first in, first out, so the first thing added is the first one taken off.
+    like: Like a queue at the bakery counter.
+    see:
+      - project: PyOS
+        page: concepts/processes.md
+      - project: PyNet
+        page: concepts/sync-primitives.md
+      - project: PyMQ
+        page: concepts/queues.md
+
+  - term: Race condition
+    definition: A bug where the answer depends on which of two threads gets there first, such as both reading a counter before either writes it back.
+    like: Like two people grabbing the last biscuit at the same moment.
+    see:
+      - project: PyOS
+        page: concepts/synchronization.md
+      - project: PyKV
+        page: concepts/counters.md
+
+  - term: REPL
+    definition: Short for Read-Eval-Print Loop, a prompt where you type one line, the program runs it, prints the answer and waits for the next line.
+    like: Like chatting with the computer one line at a time.
+    see:
+      - project: Pebble
+        page: concepts/repl.md
+      - project: PyDB
+        page: concepts/repl.md
+
+  - term: Retry
+    definition: Trying a failed job or message again, usually a set number of times and after a wait, in case the problem was only temporary.
+    like: Like pressing snooze and getting up on the next ring.
+    see:
+      - project: PyMQ
+        page: concepts/retries-and-delays.md
+      - project: PyScheduler
+        page: concepts/retries-and-backoff.md
+
+  - term: Schema
+    definition: The fixed list of fields every record must have, with the type of each, such as a name that is text and an age that is a number.
+    like: Like a blank card template every trading card must follow.
+    see:
+      - project: PyDB
+        page: concepts/schema.md
+      - project: PyDocDB
+        page: index.md
+
+  - term: Serialisation
+    definition: Turning data in a program's memory into text or bytes, such as JSON, so it can be saved or sent, and turning it back again later.
+    like: Like photographing a filing cabinet so you can rebuild it somewhere else.
+    see:
+      - project: PyOS
+        page: concepts/filesystem.md
+      - project: PyDB
+        page: concepts/serializer.md
+      - project: PyKV
+        page: concepts/types.md
+
+  - term: Socket
+    definition: One end of a network connection, which a program writes to and reads from to talk to another program, often on another computer.
+    like: Like one of the two phones in a phone call.
+    see:
+      - project: PyOS
+        page: concepts/devices-and-networking.md
+      - project: PyNet
+        page: concepts/streams.md
+      - project: PyWeb
+        page: concepts/server.md
+
+  - term: Stack
+    definition: A pile where you only ever add or take away the top item, last in, first out. Programs use one to keep track of values and function calls.
+    like: Like a pile of plates.
+    see:
+      - project: Pebble
+        page: concepts/vm.md
+      - project: PyCPU
+        page: concepts/the-stack.md
+
+  - term: TCP
+    definition: The internet's rules for reliable delivery. Data is cut into numbered packets, each one is acknowledged, and lost ones are sent again, so everything arrives in order.
+    like: Like registered post, where every parcel needs a signature.
+    see:
+      - project: PyOS
+        page: concepts/tcp.md
+      - project: PyNet
+        page: concepts/tcp.md
+
+  - term: Template
+    definition: A page or message with blanks in it, which a program fills in with real data each time it is used.
+    like: Like a form letter with gaps for the name and date.
+    see:
+      - project: PyWeb
+        page: concepts/templates.md
+      - project: PyScheduler
+        page: concepts/templates.md
+
+  - term: Thread
+    definition: One line of work inside a program. A program can run several threads at once, and they all share the same memory.
+    like: Like several cooks working in one kitchen.
+    see:
+      - project: PyOS
+        page: concepts/synchronization.md
+      - project: PyNet
+        page: concepts/threads.md
+      - project: PyWeb
+        page: concepts/handlers-and-threads.md
+
+  - term: Timeout
+    definition: A time limit. If something takes longer than this, the program stops waiting and gives up, cancels it or tries something else.
+    like: Like a referee blowing the whistle when time runs out.
+    see:
+      - project: PyNet
+        page: concepts/cancellation-and-timeouts.md
+      - project: PyWeb
+        page: concepts/limits-and-timeouts.md
+      - project: PyScheduler
+        page: concepts/retries-and-backoff.md
+
+  - term: Timestamp
+    definition: A note of exactly when something happened or was written, stored with a piece of data.
+    like: Like the date stamp on a letter.
+    see:
+      - project: PyDB
+        page: concepts/dates-and-times.md
+      - project: PyTSDB
+        page: concepts/datapoints.md
+      - project: PyColDB
+        page: concepts/columns.md
+
+  - term: Token
+    definition: One of the small pieces text is cut into before a program works on it, such as a word, a number, a symbol or a single letter.
+    like: Like snapping a sentence into Lego bricks.
+    see:
+      - project: Pebble
+        page: concepts/tokens.md
+      - project: PySearch
+        page: concepts/tokenizer.md
+      - project: PyLLM
+        page: concepts/tokens.md
+
+  - term: Tombstone
+    definition: A note saying "this was deleted", written instead of rubbing the data out at once, so the deletion is remembered and older copies can't bring it back.
+    like: Like crossing something out instead of erasing it.
+    see:
+      - project: PyKV
+        page: tutorial.md
+      - project: PyColDB
+        page: concepts/tombstones.md
+
+  - term: Transaction
+    definition: A group of changes that all happen together or not at all, finished with a commit or cancelled with a rollback.
+    like: Like a card trade that is either completed or called off.
+    see:
+      - project: PyOS
+        page: concepts/filesystem.md
+      - project: PyDB
+        page: concepts/transactions.md
+
+  - term: TTL (time to live)
+    definition: How long a piece of data is kept before it expires and is treated as gone.
+    like: Like the use-by date on a pint of milk.
+    see:
+      - project: PyKV
+        page: concepts/ttl.md
+      - project: PyColDB
+        page: concepts/ttl.md
+      - project: PyMQ
+        page: concepts/retries-and-delays.md
+
+  - term: Vector
+    definition: A list of numbers, like coordinates on a map, describing where something sits so a computer can measure how close two things are.
+    like: Like the grid reference of a spot on a treasure map.
+    see:
+      - project: PyVecDB
+        page: concepts/vectors.md
+      - project: PyLLM
+        page: concepts/embeddings.md
+
+  - term: Virtual machine
+    definition: A program that pretends to be a simple computer, reading bytecode instructions one at a time and doing what each one says.
+    like: Like a cook following a recipe card line by line.
+    see:
+      - project: Pebble
+        page: concepts/vm.md
+      - project: PyCPU
+        page: concepts/from-pebble-to-machine-code.md
+
+  - term: WebSocket
+    definition: A connection that starts as an ordinary web request and then stays open, so the browser and the server can both send messages whenever they like.
+    like: Like a phone call instead of swapping letters.
+    see:
+      - project: PyNet
+        page: concepts/websocket.md
+      - project: PyWeb
+        page: concepts/websockets-in-pyweb.md
+
+  - term: XOR
+    definition: Short for "exclusive or", a rule that gives 1 when two bits differ and 0 when they match. Doing it twice with the same key undoes it.
+    like: Like flipping a light switch, then flipping it back.
+    see:
+      - project: PyCrypt
+        page: concepts/xor.md
+      - project: PyCPU
+        page: concepts/gates.md

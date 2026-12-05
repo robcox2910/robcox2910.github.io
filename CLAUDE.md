@@ -51,14 +51,18 @@ This repo is the series home: `series.yml` lists the projects, `src/series` load
 ## Maintaining the series
 
 - Full runbook: "Maintaining the series" in `README.md`
-- `uv run series hub` regenerates this repo's `docs/index.md`, `docs/property-testing.md`, `docs/tutorials.md`, `docs/robots.txt` (every sitemap), README series/docs blocks, CLAUDE.md standard block and mkdocs series nav from `series.yml`; `tests/test_hub.py` fails when any of them drift, so re-run it after every `series.yml` or template edit
+- `uv run series hub` regenerates this repo's `docs/index.md`, `docs/property-testing.md`, `docs/tutorials.md`, `docs/glossary.md` (from `glossary.yml`), `docs/robots.txt` (every sitemap), README series/docs blocks, CLAUDE.md standard block and mkdocs series nav from `series.yml`; `tests/test_hub.py` fails when any of them drift, so re-run it after every `series.yml` or template edit
 - Add a project: copy a repo, then fix its mkdocs `site_name`/`site_url`/`repo_url`/`repo_name` (the sync doesn't own them); add it to `series.yml` (with its `property` one-liner, a plain-English `card` line of at most 20 words for the home page, a `tutorial` line of at most 20 words finishing "You'll build ..." from what its `docs/tutorial.md` really builds, and `tutorial_steps`, the number of `## Step N` headings in that tutorial) and to `HOME_GROUPS` in `src/series/sync.py` (an ungrouped project is an error); enable Pages with `gh api -X POST repos/robcox2910/<repo>/pages -f build_type=workflow`; `series sync --repo <repo>`; full `series sync`; `series hub`
-- `series sync` and `series sync --check` need a fresh, empty `SERIES_SCRATCH` each run (an existing clone is refused); `--check` exits 0 clean, 1 drift (a stale `uv.lock`, or a `docs/tutorial.md` that is missing or has a different step count from `tutorial_steps`, counts), 2 a repo failed; when a sync changes a repo's `pyproject.toml` it runs `uv lock` there and commits the lock
+- `series sync` and `series sync --check` need a fresh, empty `SERIES_SCRATCH` each run (an existing clone is refused); `--check` exits 0 clean, 1 drift (a stale `uv.lock`, or a `docs/tutorial.md` that is missing or has a different step count from `tutorial_steps`, or a page `glossary.yml` links that the repo lacks, counts), 2 a repo failed; when a sync changes a repo's `pyproject.toml` it runs `uv lock` there and commits the lock
 - The sync also owns the `## What's Next` block (`<!-- series:next-tutorial:start/end -->`) that ends every project's `docs/tutorial.md`: docs home, next tutorial in `series.yml` order, the hub's tutorials page (the last project gets an end-of-series message); it replaces a hand-written `## What's Next`, so project-specific pointers belong in `## Make It Better`
 - `v1` policy: test a workflow change by pointing one project PR's caller at the branch commit SHA before moving `v1`; consider immutable `v1.0.x` tags alongside; a breaking change gets `v2`, a template change and one sync
 - `uv run series about` sets each repo's GitHub description, website and topics from `series.yml`; the sync also owns `site_description` in every `mkdocs.yml`, the `plugins` key (inside the theme block) and `overrides/main.html` (GoatCounter, from `GOATCOUNTER_CODE` in `src/series/config.py`)
 - PyPI: each project publishes as `fromscratch-<name>` (`package` in `series.yml`, written into `[project] name` by the sync); the sync also owns `.github/workflows/release.yml` (tag `vX.Y.Z` -> build, GitHub release, PyPI trusted publishing with environment `pypi`). See "Publishing to PyPI" in `README.md`
 - This repo's site deploys via `.github/workflows/site.yml` (which calls the local `docs.yml`), so "the docs workflow" in the standard above means `site.yml` here; the hub keeps its own `ci.yml`/`site.yml` and never gets the `@v1` caller files
+
+## glossary.yml
+
+- Terms used in at least two projects; each `see` link is a page inside that project's `docs/` on main (read it first, never invent one); runbook: "Add a Glossary Term" in `README.md`
 
 ## Project notes
 

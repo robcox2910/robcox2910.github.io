@@ -50,6 +50,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Build It Yourself: tutorials.md
+  - Glossary: glossary.md
   - Property Testing: property-testing.md
   # series-nav:start
   - The series:
