@@ -181,3 +181,52 @@ def upsert_section_block(
         body=body,
         before_heading=before_heading,
     )[0]
+
+
+APOSTROPHES = "['\N{RIGHT SINGLE QUOTATION MARK}]"
+
+
+def _heading_regex(heading: str) -> re.Pattern[str]:
+    """Return a regex for ``heading`` that ignores case, curly apostrophes and a ``?``."""
+    words = re.escape(heading).replace("'", APOSTROPHES).replace(r"\ ", r"[ \t]+")
+    return re.compile(rf"{words}[ \t]*\??[ \t]*", flags=re.IGNORECASE)
+
+
+def _drop_sections(text: str, heading: str) -> tuple[str, list[str]]:
+    """Remove every level-2 section called ``heading``, skipping code fences.
+
+    Each section runs from its heading to the next ``## `` heading (or the
+    end). Returns the new text and the removed non-blank lines.
+    """
+    wanted = _heading_regex(heading)
+    kept: list[str] = []
+    removed: list[str] = []
+    fenced = dropping = False
+    for line in text.split("\n"):
+        if line.lstrip().startswith(FENCE):
+            fenced = not fenced
+        elif not fenced and line.startswith("## "):
+            dropping = wanted.fullmatch(line) is not None
+        if dropping:
+            removed += [line] if line.strip() else []
+        else:
+            kept.append(line)
+    return "\n".join(kept), removed
+
+
+def put_end_block(
+    text: str, *, start: str, end: str, body: str, heading: str
+) -> tuple[str, list[str]]:
+    """Make ``body``, between markers, the very end of ``text``.
+
+    An old marked block is taken out wherever it is, and so is any unmarked
+    level-2 section called ``heading`` (case, a curly apostrophe or a
+    trailing ``?`` don't matter), so the page ends with exactly one. Returns
+    the new text and the unmarked lines that were removed. Broken markers
+    raise ``BlockError``. Running it twice changes nothing the second time.
+    """
+    text = remove_block(text, start, end)
+    text, removed = _drop_sections(text, heading)
+    block = f"{start}\n{body.strip(chr(10))}\n{end}"
+    before = text.rstrip("\n")
+    return (f"{before}\n\n{block}\n" if before else f"{block}\n"), removed

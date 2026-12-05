@@ -1,0 +1,11 @@
+## What's Next
+
+Want to go deeper? The [{{ project.name }} docs](index.md) explain every idea from this tutorial in more detail and show what the full project can do.
+
+{% if next %}
+Next tutorial: [{{ next.name }}]({{ next.site_url }}tutorial/): you'll build {{ next.tutorial.rstrip(".") }}.
+
+Or pick any other tutorial from the [Build It Yourself]({{ tutorials_url }}) page. Each one stands on its own, so you can start wherever you like.
+{% else %}
+You've reached the end of the series: {{ project.name }} is the last tutorial. Well done for getting this far! Pick any tutorial you haven't tried yet from the [Build It Yourself]({{ tutorials_url }}) page, or visit the [series home]({{ home_url }}) to explore the full projects.
+{% endif %}

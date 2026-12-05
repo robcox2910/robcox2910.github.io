@@ -20,7 +20,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
-from series.blocks import BlockError, replace_block, upsert_section_block_with_removed
+from series.blocks import (
+    BlockError,
+    put_end_block,
+    replace_block,
+    upsert_section_block_with_removed,
+)
 from series.claude_md import split_claude_md
 from series.config import (
     COMMON_TOPICS,
@@ -33,8 +38,10 @@ from series.config import (
     load_series,
 )
 from series.render import (
+    NEXT_HEADING,
     OVERRIDES_MAIN,
     TEMPLATES,
+    TUTORIAL_PAGE,
     Rendered,
     apply_mkdocs_blocks,
     overrides_main,
@@ -67,7 +74,7 @@ HUB_FILES = (
 HUB_REPO = f"{GITHUB_OWNER}.github.io"
 ROBOTS_TXT = "docs/robots.txt"
 TUTORIALS_PAGE = "docs/tutorials.md"
-TUTORIAL_FILE = "docs/tutorial.md"
+TUTORIAL_FILE = TUTORIAL_PAGE
 STEP_HEADING = re.compile(r"^## Step \d+\b", re.MULTILINE)
 SITEMAP_INDEX = "docs/sitemap_index.xml"
 
@@ -96,6 +103,7 @@ class SyncResult:
     moved_claude_lines: list[str] = field(default_factory=lambda: list[str]())
     dropped_select_comments: bool = False
     replaced_readme_lines: list[str] = field(default_factory=lambda: list[str]())
+    replaced_tutorial_lines: list[str] = field(default_factory=lambda: list[str]())
 
 
 def _read(path: Path) -> str | None:
@@ -124,6 +132,15 @@ def _plan(
         )
         result.replaced_readme_lines += removed
     updates["README.md"] = text
+
+    tutorial = _read(repo_root / TUTORIAL_PAGE)
+    if tutorial is not None:
+        for _, start, end, body in rendered.blocks[TUTORIAL_PAGE]:
+            tutorial, removed = put_end_block(
+                tutorial, start=start, end=end, body=body, heading=NEXT_HEADING
+            )
+            result.replaced_tutorial_lines += removed
+        updates[TUTORIAL_PAGE] = tutorial
 
     mkdocs = _read(repo_root / "mkdocs.yml")
     if mkdocs is not None:
@@ -156,6 +173,7 @@ def apply_to_tree(repo_root: Path, project: Project, series: list[Project]) -> S
     """Bring ``repo_root`` onto the standard, writing only the files that change.
 
     Steps: render the standard; collect the owned files, the README blocks, the
+    "What's Next" block at the end of ``docs/tutorial.md`` (when there is one), the
     mkdocs blocks, the standard CLAUDE.md (moving project-specific lines under
     ``## Project notes``) and the pyproject keys; then write each file whose
     content differs. A second run changes nothing.
@@ -572,6 +590,8 @@ def _pr_body(result: SyncResult) -> str:
     lines += [f"- `{line.strip()}`" for line in result.moved_claude_lines] or ["- none"]
     lines += ["", "## README lines replaced by the series blocks", ""]
     lines += [f"- `{line.strip()}`" for line in result.replaced_readme_lines] or ["- none"]
+    lines += ["", "## Tutorial lines replaced by the What's Next block", ""]
+    lines += [f"- `{line.strip()}`" for line in result.replaced_tutorial_lines] or ["- none"]
     if result.dropped_select_comments:
         lines += [
             "",
