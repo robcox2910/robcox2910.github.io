@@ -19,17 +19,19 @@ A series of 19 projects that build real things from scratch, so you can see how 
 
 Pick **PyOS** (a pretend computer you can switch on and type into) or **Pebble** (your very own programming language) and have a play. After that, follow whatever sounds fun: each card says which projects it builds on. **PyStack**, at the very end, joins everything together.
 
+Every project also has a build-along tutorial. You write a tiny working version yourself, in plain Python, one small step at a time. Look for **Build it yourself** on each card.
+
 ## Start here
 
 <div class="grid cards" markdown>
 
 - **[PyOS](https://robcox2910.github.io/py-os/)**
 
-    Operating systems. [Source](https://github.com/robcox2910/py-os)
+    Operating systems. [Build it yourself](https://robcox2910.github.io/py-os/tutorial/) · [Source](https://github.com/robcox2910/py-os)
 
 - **[Pebble](https://robcox2910.github.io/pebble-lang/)**
 
-    Compilers and programming languages. [Source](https://github.com/robcox2910/pebble-lang)
+    Compilers and programming languages. [Build it yourself](https://robcox2910.github.io/pebble-lang/tutorial/) · [Source](https://github.com/robcox2910/pebble-lang)
 
 </div>
 
@@ -39,31 +41,31 @@ Pick **PyOS** (a pretend computer you can switch on and type into) or **Pebble**
 
 - **[PyDB](https://robcox2910.github.io/pydb/)**
 
-    Relational databases. [Source](https://github.com/robcox2910/pydb)
+    Relational databases. [Build it yourself](https://robcox2910.github.io/pydb/tutorial/) · [Source](https://github.com/robcox2910/pydb)
 
 - **[PyKV](https://robcox2910.github.io/pykv/)**
 
-    Key-value stores. [Source](https://github.com/robcox2910/pykv)
+    Key-value stores. [Build it yourself](https://robcox2910.github.io/pykv/tutorial/) · [Source](https://github.com/robcox2910/pykv)
 
 - **[PyDocDB](https://robcox2910.github.io/pydoc-db/)**
 
-    Document databases. [Source](https://github.com/robcox2910/pydoc-db)
+    Document databases. [Build it yourself](https://robcox2910.github.io/pydoc-db/tutorial/) · [Source](https://github.com/robcox2910/pydoc-db)
 
 - **[PyGraphDB](https://robcox2910.github.io/pygraphdb/)**
 
-    Graph databases. [Source](https://github.com/robcox2910/pygraphdb)
+    Graph databases. [Build it yourself](https://robcox2910.github.io/pygraphdb/tutorial/) · [Source](https://github.com/robcox2910/pygraphdb)
 
 - **[PyTSDB](https://robcox2910.github.io/pytsdb/)**
 
-    Time-series databases. [Source](https://github.com/robcox2910/pytsdb)
+    Time-series databases. [Build it yourself](https://robcox2910.github.io/pytsdb/tutorial/) · [Source](https://github.com/robcox2910/pytsdb)
 
 - **[PyVecDB](https://robcox2910.github.io/pyvecdb/)**
 
-    Vector databases. [Source](https://github.com/robcox2910/pyvecdb)
+    Vector databases. [Build it yourself](https://robcox2910.github.io/pyvecdb/tutorial/) · [Source](https://github.com/robcox2910/pyvecdb)
 
 - **[PyColDB](https://robcox2910.github.io/pycoldb/)**
 
-    Column-family databases. [Source](https://github.com/robcox2910/pycoldb)
+    Column-family databases. [Build it yourself](https://robcox2910.github.io/pycoldb/tutorial/) · [Source](https://github.com/robcox2910/pycoldb)
 
 </div>
 
@@ -73,35 +75,35 @@ Pick **PyOS** (a pretend computer you can switch on and type into) or **Pebble**
 
 - **[PyCrypt](https://robcox2910.github.io/pycrypt/)**
 
-    Cryptography. [Source](https://github.com/robcox2910/pycrypt)
+    Cryptography. [Build it yourself](https://robcox2910.github.io/pycrypt/tutorial/) · [Source](https://github.com/robcox2910/pycrypt)
 
 - **[PyNet](https://robcox2910.github.io/pynet/)**
 
-    Computer networking. [Source](https://github.com/robcox2910/pynet)
+    Computer networking. [Build it yourself](https://robcox2910.github.io/pynet/tutorial/) · [Source](https://github.com/robcox2910/pynet)
 
 - **[PyWeb](https://robcox2910.github.io/pyweb/)**
 
-    HTTP web servers. Builds on PyNet, PyCrypt. [Source](https://github.com/robcox2910/pyweb)
+    HTTP web servers. Builds on PyNet, PyCrypt. [Build it yourself](https://robcox2910.github.io/pyweb/tutorial/) · [Source](https://github.com/robcox2910/pyweb)
 
 - **[PyGit](https://robcox2910.github.io/pygit/)**
 
-    Version control. [Source](https://github.com/robcox2910/pygit)
+    Version control. [Build it yourself](https://robcox2910.github.io/pygit/tutorial/) · [Source](https://github.com/robcox2910/pygit)
 
 - **[PySearch](https://robcox2910.github.io/pysearch/)**
 
-    Search engines. [Source](https://github.com/robcox2910/pysearch)
+    Search engines. [Build it yourself](https://robcox2910.github.io/pysearch/tutorial/) · [Source](https://github.com/robcox2910/pysearch)
 
 - **[PyMQ](https://robcox2910.github.io/pymq/)**
 
-    Message queues. Builds on PyNet. [Source](https://github.com/robcox2910/pymq)
+    Message queues. Builds on PyNet. [Build it yourself](https://robcox2910.github.io/pymq/tutorial/) · [Source](https://github.com/robcox2910/pymq)
 
 - **[PyLLM](https://robcox2910.github.io/pyllm/)**
 
-    Language models (the brain). Builds on Pebble. [Source](https://github.com/robcox2910/pyllm)
+    Language models (the brain). Builds on Pebble. [Build it yourself](https://robcox2910.github.io/pyllm/tutorial/) · [Source](https://github.com/robcox2910/pyllm)
 
 - **[PyScheduler](https://robcox2910.github.io/pyscheduler/)**
 
-    Job scheduling. Builds on PyDB, PyNet, PyWeb, PyMQ. [Source](https://github.com/robcox2910/pyscheduler)
+    Job scheduling. Builds on PyDB, PyNet, PyWeb, PyMQ. [Build it yourself](https://robcox2910.github.io/pyscheduler/tutorial/) · [Source](https://github.com/robcox2910/pyscheduler)
 
 </div>
 
@@ -111,11 +113,11 @@ Pick **PyOS** (a pretend computer you can switch on and type into) or **Pebble**
 
 - **[PyCPU](https://robcox2910.github.io/pycpu/)**
 
-    Computers from logic gates. Builds on Pebble, PyNet, PyWeb. [Source](https://github.com/robcox2910/pycpu)
+    Computers from logic gates. Builds on Pebble, PyNet, PyWeb. [Build it yourself](https://robcox2910.github.io/pycpu/tutorial/) · [Source](https://github.com/robcox2910/pycpu)
 
 - **[PyStack](https://robcox2910.github.io/pystack/)**
 
-    Full-stack integration. Builds on PyOS, Pebble, PyDB, PyKV, PyDocDB, PyGraphDB, PyTSDB, PyVecDB, PyColDB, PyCrypt, PyNet, PyWeb, PyGit, PySearch, PyMQ, PyLLM, PyScheduler, PyCPU. [Source](https://github.com/robcox2910/pystack)
+    Full-stack integration. Builds on PyOS, Pebble, PyDB, PyKV, PyDocDB, PyGraphDB, PyTSDB, PyVecDB, PyColDB, PyCrypt, PyNet, PyWeb, PyGit, PySearch, PyMQ, PyLLM, PyScheduler, PyCPU. [Build it yourself](https://robcox2910.github.io/pystack/tutorial/) · [Source](https://github.com/robcox2910/pystack)
 
 </div>
 

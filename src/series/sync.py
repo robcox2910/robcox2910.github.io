@@ -195,7 +195,10 @@ HOME_START = (
     "Pick **PyOS** (a pretend computer you can switch on and type into) or **Pebble** "
     "(your very own programming language) and have a play. After that, follow whatever "
     "sounds fun: each card says which projects it builds on. **PyStack**, at the very "
-    "end, joins everything together."
+    "end, joins everything together.\n\n"
+    "Every project also has a build-along tutorial. You write a tiny working version "
+    "yourself, in plain Python, one small step at a time. Look for **Build it yourself** "
+    "on each card."
 )
 
 
@@ -248,7 +251,10 @@ def render_home(series: list[Project]) -> str:
             lines += [
                 f"- **[{p.name}]({p.site_url})**",
                 "",
-                f"    {p.teaches}.{builds} [Source]({p.github_url})",
+                (
+                    f"    {p.teaches}.{builds} "
+                    f"[Build it yourself]({p.site_url}tutorial/) · [Source]({p.github_url})"
+                ),
                 "",
             ]
         lines += ["</div>", ""]
