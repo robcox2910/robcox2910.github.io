@@ -5,7 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from series.config import MAX_CARD_WORDS, SERIES_FILE, Project, SeriesError, load_series
+from series.config import (
+    MAX_CARD_WORDS,
+    MAX_TUTORIAL_WORDS,
+    SERIES_FILE,
+    Project,
+    SeriesError,
+    load_series,
+)
 
 EXPECTED_COUNT = 19
 EXPECTED_NAMES = [
@@ -29,6 +36,7 @@ EXPECTED_NAMES = [
     "PyCPU",
     "PyStack",
 ]
+VALID_STEPS = 3
 VALID_ENTRY = """\
   - name: {name}
     repo: {name}
@@ -36,6 +44,8 @@ VALID_ENTRY = """\
     package: {name}
     teaches: Things
     card: A friendly line about things.
+    tutorial: a tiny thing that keeps things.
+    tutorial_steps: 3
     property: Things stay put
     builds_on: {builds_on}
 """
@@ -80,6 +90,17 @@ class TestRealSeries:
         for project in load_series():
             assert project.card.endswith("."), project.name
             assert len(project.card.split()) <= MAX_CARD_WORDS, project.name
+
+    def test_every_tutorial_line_is_short_and_ends_a_sentence(self) -> None:
+        """Each real "You'll build" line is short and ends with a full stop."""
+        for project in load_series():
+            assert project.tutorial.endswith("."), project.name
+            assert len(project.tutorial.split()) <= MAX_TUTORIAL_WORDS, project.name
+
+    def test_every_project_has_tutorial_steps(self) -> None:
+        """Each real project says how many steps its tutorial has."""
+        for project in load_series():
+            assert project.tutorial_steps > 0, project.name
 
     def test_github_url(self) -> None:
         """PyDocDB's GitHub address uses its repo name, not its folder."""
@@ -133,6 +154,49 @@ class TestValidation:
         """The card line is read into the project."""
         text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]")
         assert load_series(_write(tmp_path, text))[0].card == "A friendly line about things."
+
+    @pytest.mark.parametrize("field", ["tutorial", "tutorial_steps"])
+    def test_tutorial_fields_required(self, tmp_path: Path, field: str) -> None:
+        """A project without its tutorial line or step count is rejected, naming the field."""
+        lines = VALID_ENTRY.format(name="A", builds_on="[]").splitlines(keepends=True)
+        text = "projects:\n" + "".join(
+            line for line in lines if not line.strip().startswith(f"{field}:")
+        )
+        with pytest.raises(SeriesError, match=f"missing: {field}$"):
+            load_series(_write(tmp_path, text))
+
+    def test_blank_tutorial_raises_series_error(self, tmp_path: Path) -> None:
+        """An empty tutorial line is as bad as a missing one."""
+        text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]").replace(
+            "tutorial: a tiny thing that keeps things.", 'tutorial: "  "'
+        )
+        with pytest.raises(SeriesError, match="empty tutorial line"):
+            load_series(_write(tmp_path, text))
+
+    def test_long_tutorial_raises_series_error(self, tmp_path: Path) -> None:
+        """A tutorial line longer than MAX_TUTORIAL_WORDS words is rejected."""
+        long_line = " ".join(["word"] * (MAX_TUTORIAL_WORDS + 1)) + "."
+        text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]").replace(
+            "a tiny thing that keeps things.", long_line
+        )
+        with pytest.raises(SeriesError, match="tutorial line over"):
+            load_series(_write(tmp_path, text))
+
+    @pytest.mark.parametrize("bad", ["0", "-2", "three", "true", "2.5", "null"])
+    def test_bad_tutorial_steps_raises_series_error(self, tmp_path: Path, bad: str) -> None:
+        """The step count must be a whole number of at least one."""
+        text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]").replace(
+            "tutorial_steps: 3", f"tutorial_steps: {bad}"
+        )
+        with pytest.raises(SeriesError, match="tutorial_steps"):
+            load_series(_write(tmp_path, text))
+
+    def test_tutorial_fields_are_loaded(self, tmp_path: Path) -> None:
+        """The tutorial line and step count are read into the project."""
+        text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]")
+        project = load_series(_write(tmp_path, text))[0]
+        assert project.tutorial == "a tiny thing that keeps things."
+        assert project.tutorial_steps == VALID_STEPS
 
     def test_duplicate_name_raises_series_error(self, tmp_path: Path) -> None:
         """Two projects with the same name are rejected."""

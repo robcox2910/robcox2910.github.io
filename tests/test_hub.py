@@ -8,7 +8,16 @@ import pytest
 
 import series.sync as sync_module
 from series.config import SERIES_FILE, SITE_ROOT, SeriesError, load_series
-from series.sync import HUB_FILES, _plan_hub, check_hub, main, render_home, render_property_page
+from series.sync import (
+    HUB_FILES,
+    TUTORIALS_PAGE,
+    _plan_hub,
+    check_hub,
+    main,
+    render_home,
+    render_property_page,
+    render_tutorials_page,
+)
 
 SERIES = load_series()
 ROOT = SERIES_FILE.parent
@@ -168,3 +177,98 @@ def test_property_page_accepts_inline_code_and_prose() -> None:
     """Backticks, brackets and colons inside a sentence are fine."""
     ok = "`find` returns [every] match: always."
     assert ok in render_property_page([replace(SERIES[0], property=ok)])
+
+
+def _tutorial_url(project_name: str) -> str:
+    """Return the tutorial address of the project called ``project_name``."""
+    by_name = {p.name: p for p in SERIES}
+    return f"{by_name[project_name].site_url}tutorial/"
+
+
+def test_tutorials_page_is_a_hub_file() -> None:
+    """The tutorials page is generated and drift-checked like the other hub pages."""
+    assert TUTORIALS_PAGE == "docs/tutorials.md"
+    assert TUTORIALS_PAGE in HUB_FILES
+
+
+def test_tutorials_page_drift_is_reported(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``series hub --check`` spots a stale tutorials page, and ``series hub`` fixes it."""
+    hub = copy_hub(tmp_path)
+    (hub / TUTORIALS_PAGE).write_text("# Old\n", encoding="utf-8")
+    assert main(["hub", "--check", "--root", str(hub)]) == DRIFT
+    assert f"hub: drift in {TUTORIALS_PAGE}" in capsys.readouterr().out
+    assert main(["hub", "--root", str(hub)]) == 0
+    assert (hub / TUTORIALS_PAGE).read_text(encoding="utf-8") == render_tutorials_page(SERIES)
+
+
+def test_tutorials_page_lists_every_project_in_order() -> None:
+    """Each project links to its tutorial, with its line and step count, in series.yml order."""
+    page = render_tutorials_page(SERIES)
+    position = 0
+    for project in SERIES:
+        entry = f"### [{project.name}]({project.site_url}tutorial/)"
+        found = page.find(entry, position)
+        assert found >= position, f"{project.name} is missing or out of order"
+        position = found + len(entry)
+        line = f"You'll build {project.tutorial}"
+        found = page.find(line, position)
+        assert found >= position, f"{project.name}'s tutorial line does not follow its link"
+        position = found + len(line)
+        steps = f"{project.tutorial_steps} steps"
+        found = page.find(steps, position)
+        assert found >= position, f"{project.name}'s step count does not follow its line"
+
+
+def test_tutorials_page_links_what_each_project_builds_on() -> None:
+    """Every ``builds_on`` name links to that project's tutorial, and nothing else does."""
+    page = render_tutorials_page(SERIES)
+    for project in SERIES:
+        if not project.builds_on:
+            continue
+        links = ", ".join(f"[{name}]({_tutorial_url(name)})" for name in project.builds_on)
+        assert f"Builds on: {links}." in page, project.name
+    assert page.count("Builds on:") == sum(1 for p in SERIES if p.builds_on)
+
+
+def test_tutorials_page_uses_home_groups() -> None:
+    """The page is grouped like the home page, so the two read the same way."""
+    page = render_tutorials_page(SERIES)
+    for title, _ in sync_module.HOME_GROUPS:
+        assert f"\n## {title}\n" in page
+
+
+def test_tutorials_page_has_front_matter() -> None:
+    """The tutorials page has a title and description, like every page in the series."""
+    page = render_tutorials_page(SERIES)
+    assert page.startswith('---\ntitle: "Build It Yourself"\ndescription: "')
+    assert "\n---\n\n# Build It Yourself\n" in page
+
+
+def test_tutorials_page_says_one_step_not_one_steps() -> None:
+    """A one-step tutorial reads "1 step", not "1 steps"."""
+    page = render_tutorials_page([replace(SERIES[0], tutorial_steps=1)])
+    assert "1 step." in page
+    assert "1 steps" not in page
+
+
+def test_tutorials_page_rejects_ungrouped_project() -> None:
+    """Like the home page, a project missing from HOME_GROUPS is an error."""
+    newcomer = replace(SERIES[0], name="PyNew", repo="pynew", folder="pynew")
+    with pytest.raises(SeriesError, match=r"pynew.*HOME_GROUPS"):
+        render_tutorials_page([*SERIES, newcomer])
+
+
+def test_home_page_links_the_tutorials_page() -> None:
+    """The home page's How to Start section points at the tutorials page."""
+    home = render_home(SERIES)
+    start = home.index("## How to Start")
+    end = home.index("\n## ", start + 1)
+    assert "(tutorials.md)" in home[start:end]
+
+
+def test_mkdocs_nav_lists_tutorials_after_home() -> None:
+    """The tutorials page sits in the site nav straight after Home."""
+    mkdocs = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    assert "  - Home: index.md\n  - Build It Yourself: tutorials.md\n" in mkdocs

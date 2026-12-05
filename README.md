@@ -22,7 +22,8 @@ and the mkdocs theme and series nav). When a sync changes a repo's
 `pyproject.toml` it also runs `uv lock` there, so the PR carries a fresh
 `uv.lock` (CI installs with `--locked`). `series hub` does the same for this repo:
 the home page (`docs/index.md`), the property-testing page
-(`docs/property-testing.md`), the README blocks, the CLAUDE.md standard and the
+(`docs/property-testing.md`), the tutorials page (`docs/tutorials.md`), the
+README blocks, the CLAUDE.md standard and the
 mkdocs series nav. Never edit a marked block by hand; edit the source and
 re-run.
 
@@ -34,7 +35,10 @@ re-run.
 2. Add the project to `series.yml` (learning order; `builds_on` may only name
    earlier projects; `teaches` is the short subject name for the README
    tables; `card` is one friendly sentence, 20 words at most, for its
-   home-page card; `property` is the one-line rule its
+   home-page card; `tutorial` finishes the sentence "You'll build ..." in 20
+   words at most, for the tutorials page, and must describe what the
+   project's `docs/tutorial.md` really builds; `tutorial_steps` is how many
+   `## Step N` headings that tutorial has; `property` is the one-line rule its
    `docs/property-testing.md` walks through) and put its repo in one of the
    `HOME_GROUPS` in `src/series/sync.py`. `series hub` stops with an error
    until you do.
@@ -45,9 +49,9 @@ re-run.
    `SERIES_SCRATCH=$(mktemp -d) uv run series sync --repo <repo>`, then
    `SERIES_SCRATCH=$(mktemp -d) uv run series sync`.
 5. Regenerate the hub with `uv run series hub` and commit the result. The
-   hub's tests fail while `docs/index.md`, `docs/property-testing.md`, the
-   README blocks, the CLAUDE.md standard or the mkdocs series nav differ from
-   what `series.yml` renders.
+   hub's tests fail while `docs/index.md`, `docs/property-testing.md`,
+   `docs/tutorials.md`, the README blocks, the CLAUDE.md standard or the
+   mkdocs series nav differ from what `series.yml` renders.
 
 To change the standard or the series list, edit `templates/` or `series.yml`,
 then run step 4's full sync and step 5.
@@ -55,7 +59,10 @@ then run step 4's full sync and step 5.
 ### Check for Drift
 
 `SERIES_SCRATCH=$(mktemp -d) uv run series sync --check` clones every project
-and lists what would change (a stale `uv.lock` counts as drift). It exits 0
+and lists what would change (a stale `uv.lock` counts as drift, and so does a
+`docs/tutorial.md` that is missing or whose `## Step N` count differs from
+`tutorial_steps`: the hub can't see the other repos, so this is where a stale
+count shows up; fix `series.yml` and re-run `series hub`). It exits 0
 when all are clean, 1 on drift and 2 when a repo failed (each failure is named,
 and the other repos still run). Use a fresh, empty `SERIES_SCRATCH` for every
 run: an existing clone is refused, never reused. `uv run series hub --check`

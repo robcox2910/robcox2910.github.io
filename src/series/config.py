@@ -23,12 +23,16 @@ REQUIRED_FIELDS = (
     "package",
     "teaches",
     "card",
+    "tutorial",
+    "tutorial_steps",
     "property",
     "builds_on",
 )
 
 # A home-page card line is one short sentence; longer ones get cut down.
 MAX_CARD_WORDS = 20
+# So is the "You'll build ..." line on the tutorials page.
+MAX_TUTORIAL_WORDS = 20
 
 # Shown in search results and link previews for the series home page, and used
 # as the hub repo's GitHub description.
@@ -73,6 +77,12 @@ class Project:
         card: One short, friendly sentence for the hub's home-page card, saying
             what you build in words a 12-year-old knows. The loader insists on it;
             the empty default only helps tests build a ``Project`` by hand.
+        tutorial: The end of a "You'll build ..." sentence for the hub's tutorials
+            page, saying what the project's build-along tutorial makes. Required,
+            like ``card``.
+        tutorial_steps: How many ``## Step N`` sections the project's
+            ``docs/tutorial.md`` has. The hub cannot see the other repos, so
+            ``series sync --check`` compares it with the real tutorial.
         property: One line saying which property its property-testing page walks through.
         builds_on: Names of earlier projects this one uses.
         description: One sentence for search results, link previews and the
@@ -89,6 +99,8 @@ class Project:
     property: str
     builds_on: tuple[str, ...]
     card: str = ""
+    tutorial: str = ""
+    tutorial_steps: int = 0
     description: str = ""
     topics: tuple[str, ...] = ()
 
@@ -108,16 +120,24 @@ class Project:
         return f"{GITHUB_ROOT}/{self.repo}"
 
 
-def _parse_card(label: str, value: object) -> str:
-    """Return a project's card line, or raise ``SeriesError`` if it is blank or too long."""
-    card = str(value or "").strip()
-    if not card:
-        msg = f"project {label} has an empty card line"
+def _parse_line(label: str, name: str, value: object, max_words: int) -> str:
+    """Return a project's one-line ``name`` field, or raise ``SeriesError`` if blank or long."""
+    line = str(value or "").strip()
+    if not line:
+        msg = f"project {label} has an empty {name} line"
         raise SeriesError(msg)
-    if len(card.split()) > MAX_CARD_WORDS:
-        msg = f"project {label} has a card line over {MAX_CARD_WORDS} words"
+    if len(line.split()) > max_words:
+        msg = f"project {label} has a {name} line over {max_words} words"
         raise SeriesError(msg)
-    return card
+    return line
+
+
+def _parse_steps(label: str, value: object) -> int:
+    """Return a project's tutorial step count, or raise ``SeriesError`` unless it is 1 or more."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        msg = f"project {label} needs tutorial_steps to be a whole number of 1 or more"
+        raise SeriesError(msg)
+    return value
 
 
 def _parse_project(entry: object) -> Project:
@@ -131,7 +151,8 @@ def _parse_project(entry: object) -> Project:
     if missing:
         msg = f"project {label} is missing: {', '.join(missing)}"
         raise SeriesError(msg)
-    card = _parse_card(label, fields["card"])
+    card = _parse_line(label, "card", fields["card"], MAX_CARD_WORDS)
+    tutorial = _parse_line(label, "tutorial", fields["tutorial"], MAX_TUTORIAL_WORDS)
     topics = tuple(str(item) for item in fields.get("topics") or ())
     bad = [topic for topic in topics if not TOPIC.fullmatch(topic)]
     if bad:
@@ -149,6 +170,8 @@ def _parse_project(entry: object) -> Project:
         property=str(fields["property"]),
         builds_on=tuple(str(item) for item in fields["builds_on"] or ()),
         card=card,
+        tutorial=tutorial,
+        tutorial_steps=_parse_steps(label, fields["tutorial_steps"]),
         description=str(fields.get("description") or "").strip(),
         topics=topics,
     )

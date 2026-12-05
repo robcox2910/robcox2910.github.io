@@ -5,8 +5,8 @@
 ``series sync`` clones each project into ``$SERIES_SCRATCH`` (never a local
 checkout), applies the standard on a branch, and opens a pull request;
 ``series hub`` regenerates the hub's own home page, README blocks, CLAUDE.md
-standard, mkdocs nav and property-testing page from ``series.yml`` (``check_hub`` says
-what would change); ``series about`` sets each repo's GitHub description, website
+standard, mkdocs nav, property-testing page and tutorials page from ``series.yml``
+(``check_hub`` says what would change); ``series about`` sets each repo's GitHub description, website
 and topics.
 """
 
@@ -59,12 +59,16 @@ HUB_FILES = (
     "mkdocs.yml",
     "docs/index.md",
     "docs/property-testing.md",
+    "docs/tutorials.md",
     "docs/robots.txt",
     "docs/sitemap_index.xml",
     OVERRIDES_MAIN,
 )
 HUB_REPO = f"{GITHUB_OWNER}.github.io"
 ROBOTS_TXT = "docs/robots.txt"
+TUTORIALS_PAGE = "docs/tutorials.md"
+TUTORIAL_FILE = "docs/tutorial.md"
+STEP_HEADING = re.compile(r"^## Step \d+\b", re.MULTILINE)
 SITEMAP_INDEX = "docs/sitemap_index.xml"
 
 # The home page's learning-path groups. Every project in series.yml must be in
@@ -198,18 +202,18 @@ HOME_START = (
     "end, joins everything together.\n\n"
     "Every project also has a build-along tutorial. You write a tiny working version "
     "yourself, in plain Python, one small step at a time. Look for **Build it yourself** "
-    "on each card.\n\n"
+    "on each card, or see them all on the [Build It Yourself](tutorials.md) page.\n\n"
     "Each card says what you build in everyday words, then gives its proper name, "
     'like "Relational databases", so you know what to look up later. Don\'t worry if '
     "the proper names are new: every project explains them."
 )
 
 
-def render_home(series: list[Project]) -> str:
-    """Return the hub's ``docs/index.md``: the pitch, then a learning path of cards.
+def _groups(series: list[Project]) -> list[tuple[str, list[Project]]]:
+    """Return each ``HOME_GROUPS`` title with its projects, leaving out empty groups.
 
-    Raises ``SeriesError`` when a project is in no ``HOME_GROUPS`` group, so a
-    new project can never land on the page in the wrong place by default.
+    Raises ``SeriesError`` when a project is in no group, so a new project can
+    never land on a page in the wrong place by default.
     """
     by_repo = {p.repo: p for p in series}
     grouped = {repo for _, repos in HOME_GROUPS for repo in repos}
@@ -220,6 +224,16 @@ def render_home(series: list[Project]) -> str:
             "add each to HOME_GROUPS in src/series/sync.py"
         )
         raise SeriesError(msg)
+    groups = [(title, [by_repo[r] for r in repos if r in by_repo]) for title, repos in HOME_GROUPS]
+    return [(title, members) for title, members in groups if members]
+
+
+def render_home(series: list[Project]) -> str:
+    """Return the hub's ``docs/index.md``: the pitch, then a learning path of cards.
+
+    Raises ``SeriesError`` when a project is in no ``HOME_GROUPS`` group.
+    """
+    groups = _groups(series)
     intro = (
         f"A series of {len(series)} projects that build real things from scratch, "
         "so you can see how they work."
@@ -244,10 +258,7 @@ def render_home(series: list[Project]) -> str:
         HOME_START,
         "",
     ]
-    for title, repos in HOME_GROUPS:
-        members = [by_repo[r] for r in repos if r in by_repo]
-        if not members:
-            continue
+    for title, members in groups:
         lines += [f"## {title}", "", '<div class="grid cards" markdown>', ""]
         for p in members:
             builds = f" Builds on {', '.join(p.builds_on)}." if p.builds_on else ""
@@ -271,6 +282,63 @@ def render_home(series: list[Project]) -> str:
         "",
     ]
     return "\n".join(lines)
+
+
+# The opening of the hub's tutorials page, before the list of tutorials.
+TUTORIALS_INTRO = """\
+---
+title: "Build It Yourself"
+description: "Build-along tutorials for every project in the series: write a tiny working version of each one in plain Python, one small step at a time."
+---
+
+# Build It Yourself
+
+Every project in the series has a **build-along tutorial**. Instead of just
+reading about how something works, you build a tiny working version of it
+yourself, in one Python file. Each step adds one new idea, explained as you
+go, and at the end you have the whole program, ready to run.
+
+All you need is Python 3.10 or newer and a text editor. There's nothing to
+install: the tutorials only use what comes with Python. (The full projects,
+which you can install and explore afterwards, need Python 3.14.)
+
+You can start with any tutorial you like, because each one stands on its
+own. They're listed below in learning order, the same order as the series,
+so if you're not sure where to begin, start at the top. "Builds on" says
+which earlier projects the full version uses, if you'd like to try those
+first.
+
+"""
+
+
+def render_tutorials_page(series: list[Project]) -> str:
+    """Return the hub's ``docs/tutorials.md``: what a tutorial is, then one entry per project.
+
+    Entries follow ``series.yml`` order inside the home page's groups. Each
+    links to the project's tutorial, says what you'll build and how many steps
+    it takes, and links the tutorials of the projects it builds on. Raises
+    ``SeriesError`` when a project is in no ``HOME_GROUPS`` group.
+    """
+    by_name = {p.name: p for p in series}
+    lines: list[str] = []
+    for title, members in _groups(series):
+        lines += [f"## {title}", ""]
+        for p in members:
+            steps = f"{p.tutorial_steps} step{'' if p.tutorial_steps == 1 else 's'}."
+            if p.builds_on:
+                links = ", ".join(
+                    f"[{name}]({by_name[name].site_url}tutorial/)" for name in p.builds_on
+                )
+                steps += f" Builds on: {links}."
+            lines += [
+                f"### [{p.name}]({p.site_url}tutorial/)",
+                "",
+                f"You'll build {p.tutorial}",
+                "",
+                steps,
+                "",
+            ]
+    return TUTORIALS_INTRO + "\n".join(lines)
 
 
 # The opening of the hub's property-testing page: the idea, explained once.
@@ -391,6 +459,7 @@ def _plan_hub(root: Path, series: list[Project]) -> dict[str, str]:
     updates = {
         "docs/index.md": render_home(series),
         "docs/property-testing.md": render_property_page(series),
+        TUTORIALS_PAGE: render_tutorials_page(series),
         ROBOTS_TXT: render_robots(series),
         SITEMAP_INDEX: render_sitemap_index(series),
         OVERRIDES_MAIN: overrides_main(),
@@ -471,6 +540,31 @@ def _check_lock(clone: Path, drift: list[str]) -> list[str]:
     return drift
 
 
+def tutorial_step_count(text: str) -> int:
+    """Return how many ``## Step N`` headings a tutorial page has."""
+    return len(STEP_HEADING.findall(text))
+
+
+def _tutorial_drift(clone: Path, project: Project) -> list[str]:
+    """Return a note when the clone's tutorial is missing or its step count differs.
+
+    The hub's tutorials page links every tutorial and prints ``tutorial_steps``
+    from ``series.yml``; the hub has no copy of the other repos, so this is
+    where a stale count shows up.
+    """
+    text = _read(clone / TUTORIAL_FILE)
+    if text is None:
+        return [f"{TUTORIAL_FILE} (missing, but the hub's tutorials page links it)"]
+    steps = tutorial_step_count(text)
+    if steps != project.tutorial_steps:
+        note = (
+            f"{TUTORIAL_FILE} has {steps} steps, series.yml says {project.tutorial_steps}: "
+            "fix tutorial_steps, then run `series hub`"
+        )
+        return [note]
+    return []
+
+
 def _pr_body(result: SyncResult) -> str:
     lines = ["Brings this repo onto the shared series standard.", "", "## Changed files", ""]
     lines += [f"- `{path}`" for path in result.changed]
@@ -505,6 +599,7 @@ def _sync_one(project: Project, series: list[Project], scratch: Path, *, check: 
     )  # fmt: skip
     if check:
         drift = _check_lock(clone, check_tree(clone, project, series))
+        drift += _tutorial_drift(clone, project)
         for path in drift:
             print(f"{project.repo}: drift in {path}")  # noqa: T201
         if not drift:
@@ -684,7 +779,7 @@ def main(argv: list[str] | None = None) -> int:
     hub = commands.add_parser(
         "hub",
         aliases=["home"],
-        help="regenerate the hub's home page, README blocks, CLAUDE.md standard and nav",
+        help="regenerate the hub's pages, README blocks, CLAUDE.md standard and nav",
     )
     hub.add_argument("--check", action="store_true", help="report drift, change nothing")
     hub.add_argument("--root", default=str(HUB_ROOT), help="the hub checkout (default: this one)")

@@ -17,6 +17,7 @@ from series.sync import (
     check_tree,
     main,
     render_home,
+    tutorial_step_count,
 )
 
 GROUPS = 4
@@ -354,14 +355,29 @@ def test_sync_does_not_relock_when_pyproject_is_unchanged(
     assert "uv.lock" not in result.changed
 
 
-def _check_runner(monkeypatch: pytest.MonkeyPatch, *, on_standard: bool, stale: bool) -> None:
-    """Fake a clone for ``--check``: optionally already on the standard, lock stale or not."""
+def tutorial_text(steps: int) -> str:
+    """Return a tutorial page with ``steps`` numbered step headings."""
+    body = "".join(f"## Step {n}: Do Thing {n}\n\nText.\n\n" for n in range(1, steps + 1))
+    return f"# Build it\n\n{body}## The Whole Program\n\n## Make It Better\n"
+
+
+def _check_runner(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    on_standard: bool,
+    stale: bool,
+    tutorial: str | None = tutorial_text(PYDB.tutorial_steps),
+) -> None:
+    """Fake a clone for ``--check``: on the standard or not, lock stale or not, any tutorial."""
 
     def run(cmd: list[str], cwd: Path | None = None) -> str:  # noqa: ARG001
         if cmd[:3] == ["gh", "repo", "clone"]:
             dest = Path(cmd[4])
             dest.mkdir()
             make_repo(dest)
+            if tutorial is not None:
+                (dest / "docs").mkdir()
+                (dest / "docs" / "tutorial.md").write_text(tutorial, encoding="utf-8")
             if on_standard:
                 apply_to_tree(dest, PYDB, SERIES)
             (dest / "uv.lock").write_text("lock\n", encoding="utf-8")
@@ -400,6 +416,36 @@ def test_check_flags_the_lock_when_pyproject_will_change(
     _check_runner(monkeypatch, on_standard=False, stale=False)
     assert sync_module._sync_one(PYDB, SERIES, tmp_path, check=True) is True
     assert "pydb: drift in uv.lock" in capsys.readouterr().out
+
+
+def test_tutorial_step_count_counts_numbered_step_headings() -> None:
+    """Only ``## Step N`` headings count: not sub-headings, prose or other sections."""
+    text = (
+        tutorial_text(PYDB.tutorial_steps)
+        + "### Step 9: A Sub-heading\n\nStep 10 is in prose.\n\n## Steps Ahead\n"
+    )
+    assert tutorial_step_count(text) == PYDB.tutorial_steps
+
+
+def test_check_reports_a_wrong_tutorial_step_count(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """When the tutorial gains a step, ``--check`` says series.yml's count is out of date."""
+    steps = PYDB.tutorial_steps + 1
+    _check_runner(monkeypatch, on_standard=True, stale=False, tutorial=tutorial_text(steps))
+    assert sync_module._sync_one(PYDB, SERIES, tmp_path, check=True) is True
+    out = capsys.readouterr().out
+    assert f"docs/tutorial.md has {steps} steps" in out
+    assert f"series.yml says {PYDB.tutorial_steps}" in out
+
+
+def test_check_reports_a_missing_tutorial(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A project with no tutorial page would be a broken link on the hub's tutorials page."""
+    _check_runner(monkeypatch, on_standard=True, stale=False, tutorial=None)
+    assert sync_module._sync_one(PYDB, SERIES, tmp_path, check=True) is True
+    assert "pydb: drift in docs/tutorial.md (missing" in capsys.readouterr().out
 
 
 def test_unchanged_lock_is_not_listed_as_changed(
