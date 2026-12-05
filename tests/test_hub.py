@@ -8,7 +8,9 @@ import pytest
 
 import series.sync as sync_module
 from series.config import SERIES_FILE, SITE_ROOT, SeriesError, load_series
+from series.glossary import load_glossary, render_glossary_page
 from series.sync import (
+    GLOSSARY_PAGE,
     HUB_FILES,
     TUTORIALS_PAGE,
     _plan_hub,
@@ -272,3 +274,53 @@ def test_mkdocs_nav_lists_tutorials_after_home() -> None:
     """The tutorials page sits in the site nav straight after Home."""
     mkdocs = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     assert "  - Home: index.md\n  - Build It Yourself: tutorials.md\n" in mkdocs
+
+
+def test_glossary_page_is_a_hub_file() -> None:
+    """The glossary page is generated and drift-checked like the other hub pages."""
+    assert GLOSSARY_PAGE == "docs/glossary.md"
+    assert GLOSSARY_PAGE in HUB_FILES
+
+
+def test_glossary_page_drift_is_reported(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``series hub --check`` spots a stale glossary, and ``series hub`` rebuilds it."""
+    hub = copy_hub(tmp_path)
+    (hub / GLOSSARY_PAGE).write_text("# Old\n", encoding="utf-8")
+    assert main(["hub", "--check", "--root", str(hub)]) == DRIFT
+    assert f"hub: drift in {GLOSSARY_PAGE}" in capsys.readouterr().out
+    assert main(["hub", "--root", str(hub)]) == 0
+    expected = render_glossary_page(load_glossary(series=SERIES), SERIES)
+    assert (hub / GLOSSARY_PAGE).read_text(encoding="utf-8") == expected
+
+
+def test_hub_command_reports_a_broken_glossary(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A glossary that fails its checks stops ``series hub`` with the message."""
+    bad = tmp_path / "glossary.yml"
+    bad.write_text("terms: nope\n", encoding="utf-8")
+    monkeypatch.setattr(sync_module, "GLOSSARY_FILE", bad)
+    assert main(["hub", "--root", str(copy_hub(tmp_path / "hub"))]) == FAILED
+    assert "terms" in capsys.readouterr().err
+
+
+def test_home_page_links_the_glossary() -> None:
+    """The home page's How to Start section points at the glossary."""
+    home = render_home(SERIES)
+    start = home.index("## How to Start")
+    end = home.index("\n## ", start + 1)
+    assert "(glossary.md)" in home[start:end]
+
+
+def test_tutorials_intro_links_the_glossary() -> None:
+    """The tutorials page's intro, before the first group, points at the glossary."""
+    page = render_tutorials_page(SERIES)
+    assert "(glossary.md)" in page[: page.index("\n## ")]
+
+
+def test_mkdocs_nav_lists_glossary_after_tutorials() -> None:
+    """The glossary sits in the site nav straight after Build It Yourself."""
+    mkdocs = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    assert "  - Build It Yourself: tutorials.md\n  - Glossary: glossary.md\n" in mkdocs

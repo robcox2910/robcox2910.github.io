@@ -18,7 +18,7 @@ You can start with any tutorial you like, because each one stands on its
 own. They're listed below in learning order, the same order as the series,
 so if you're not sure where to begin, start at the top. "Builds on" says
 which earlier projects the full version uses, if you'd like to try those
-first.
+first. If a word is new, look it up in the [Glossary](glossary.md).
 
 ## Start Here
 

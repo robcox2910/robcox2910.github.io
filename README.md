@@ -34,7 +34,7 @@ lists the lines it replaced), so put anything project-specific in
 `uv.lock` (CI installs with `--locked`). `series hub` does the same for this repo:
 the home page (`docs/index.md`), the property-testing page
 (`docs/property-testing.md`), the tutorials page (`docs/tutorials.md`), the
-README blocks, the CLAUDE.md standard and the
+glossary (`docs/glossary.md`, from `glossary.yml`), the README blocks, the CLAUDE.md standard and the
 mkdocs series nav. Never edit a marked block by hand; edit the source and
 re-run.
 
@@ -61,11 +61,25 @@ re-run.
    `SERIES_SCRATCH=$(mktemp -d) uv run series sync`.
 5. Regenerate the hub with `uv run series hub` and commit the result. The
    hub's tests fail while `docs/index.md`, `docs/property-testing.md`,
-   `docs/tutorials.md`, the README blocks, the CLAUDE.md standard or the
-   mkdocs series nav differ from what `series.yml` renders.
+   `docs/tutorials.md`, `docs/glossary.md`, the README blocks, the CLAUDE.md
+   standard or the mkdocs series nav differ from what `series.yml` and
+   `glossary.yml` render.
 
 To change the standard or the series list, edit `templates/` or `series.yml`,
 then run step 4's full sync and step 5.
+
+### Add a Glossary Term
+
+`glossary.yml` holds the words that turn up in at least two projects, and
+`series hub` renders them as `docs/glossary.md`, A to Z, each under a `###`
+heading with its own anchor (`glossary.md#hash`), so other pages can link
+straight to a word. Each entry needs a `term`, a `definition` (one sentence,
+30 words at most, British spelling, true to how the series uses the word), an
+optional `like` comparison ("Like ...", 20 words at most) and `see`: at least
+two projects, one page each, given as the path inside that project's `docs/`
+folder on main. Read the pages before you link them, and don't invent one:
+the loader checks the project names and paths, and `series sync --check`
+checks each page really exists.
 
 ### Check for Drift
 
@@ -73,7 +87,9 @@ then run step 4's full sync and step 5.
 and lists what would change (a stale `uv.lock` counts as drift, and so does a
 `docs/tutorial.md` that is missing or whose `## Step N` count differs from
 `tutorial_steps`: the hub can't see the other repos, so this is where a stale
-count shows up; fix `series.yml` and re-run `series hub`). It exits 0
+count shows up; fix `series.yml` and re-run `series hub`; so does a page that
+`glossary.yml` links but the project no longer has: point the link at the
+page that explains the word now, or drop it, then re-run `series hub`). It exits 0
 when all are clean, 1 on drift and 2 when a repo failed (each failure is named,
 and the other repos still run). Use a fresh, empty `SERIES_SCRATCH` for every
 run: an existing clone is refused, never reused. `uv run series hub --check`
