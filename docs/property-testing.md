@@ -1,9 +1,14 @@
+---
+title: "Property Testing"
+description: "How every project in the series is checked with property-based tests: one rule, tried on lots of inputs, with a property from each project."
+---
+
 # Property Testing
 
 Every project in the series is checked with **property-based tests**. Here's
 the idea, once, and then a list of where to see it in action.
 
-## The idea
+## The Idea
 
 Imagine you've built a vending machine. The usual way to check it: put in
 a pound, press B4, and see a packet of crisps drop out. That's an **example
@@ -27,11 +32,11 @@ goes wrong each time, until it's as simple as it can be. That boiling-down is
 called **shrinking**, and it's the best part: the smallest failing input
 usually points straight at the bug.
 
-In Python, the tester is a library called
-[Hypothesis](https://hypothesis.readthedocs.io/). Each project has a page
+In Python, the tester is a library (a bundle of ready-made code you can use)
+called [Hypothesis](https://hypothesis.readthedocs.io/). Each project has a page
 that walks through one of its properties, line by line.
 
-## A property from every project
+## A Property From Every Project
 
 In learning order, each with the rule its page walks through:
 

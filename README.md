@@ -1,7 +1,11 @@
-# Series home
+# Series Home
 
-The home page and shared standards for the "from scratch in Python" series by
-[Rob Cox](https://github.com/robcox2910). The list of projects lives in `series.yml`.
+This repo builds the home page of the series and keeps the rules every project
+shares, made by [Rob Cox](https://github.com/robcox2910).
+
+Part of the [From scratch in Python](https://robcox2910.github.io/) series.
+
+The list of projects lives in `series.yml`.
 
 ```bash
 uv sync
@@ -22,13 +26,15 @@ the home page (`docs/index.md`), the property-testing page
 mkdocs series nav. Never edit a marked block by hand; edit the source and
 re-run.
 
-### Add a project
+### Add a Project
 
 1. Start the new repo as a copy of an existing project. Then fix its
    `mkdocs.yml` `site_name`, `site_url`, `repo_url` and `repo_name` by hand: the
    sync owns only the theme and series-nav blocks in that file, not those keys.
 2. Add the project to `series.yml` (learning order; `builds_on` may only name
-   earlier projects; `property` is the one-line rule its
+   earlier projects; `teaches` is the short subject name for the README
+   tables; `card` is one friendly sentence, 20 words at most, for its
+   home-page card; `property` is the one-line rule its
    `docs/property-testing.md` walks through) and put its repo in one of the
    `HOME_GROUPS` in `src/series/sync.py`. `series hub` stops with an error
    until you do.
@@ -46,7 +52,7 @@ re-run.
 To change the standard or the series list, edit `templates/` or `series.yml`,
 then run step 4's full sync and step 5.
 
-### Check for drift
+### Check for Drift
 
 `SERIES_SCRATCH=$(mktemp -d) uv run series sync --check` clones every project
 and lists what would change (a stale `uv.lock` counts as drift). It exits 0
@@ -55,7 +61,7 @@ and the other repos still run). Use a fresh, empty `SERIES_SCRATCH` for every
 run: an existing clone is refused, never reused. `uv run series hub --check`
 does the same for this repo.
 
-### Discoverability: descriptions, topics, analytics and social cards
+### Discoverability: Descriptions, Topics, Analytics and Social Cards
 
 - Each project's `description` in `series.yml` becomes its docs site's
   `site_description` (the snippet search engines and link previews show) and
@@ -96,7 +102,7 @@ does the same for this repo.
   version, then raise the floor and `uv lock --upgrade-package` downstream.
 - Install the whole series with `pip install fromscratch-pystack`.
 
-### The `v1` workflows
+### The `v1` Workflows
 
 Projects call `python-ci.yml@v1` and `docs.yml@v1` from this repo, and `v1` is
 a moving tag, so a change reaches every project at once.

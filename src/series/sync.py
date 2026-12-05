@@ -70,13 +70,13 @@ SITEMAP_INDEX = "docs/sitemap_index.xml"
 # The home page's learning-path groups. Every project in series.yml must be in
 # exactly one group: a new project goes here too, or `series hub` fails.
 HOME_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
-    ("Start here", ("py-os", "pebble-lang")),
+    ("Start Here", ("py-os", "pebble-lang")),
     ("Storage", ("pydb", "pykv", "pydoc-db", "pygraphdb", "pytsdb", "pyvecdb", "pycoldb")),
     (
         "Systems",
         ("pycrypt", "pynet", "pyweb", "pygit", "pysearch", "pymq", "pyllm", "pyscheduler"),
     ),
-    ("Putting it together", ("pycpu", "pystack")),
+    ("Putting It Together", ("pycpu", "pystack")),
 )
 
 
@@ -199,9 +199,9 @@ HOME_START = (
     "Every project also has a build-along tutorial. You write a tiny working version "
     "yourself, in plain Python, one small step at a time. Look for **Build it yourself** "
     "on each card.\n\n"
-    'Each card gives the proper name for what that project builds, like "Relational '
-    "databases\". Don't worry if the words are new: every project explains them in "
-    "plain words."
+    "Each card says what you build in everyday words, then gives its proper name, "
+    'like "Relational databases", so you know what to look up later. Don\'t worry if '
+    "the proper names are new: every project explains them."
 )
 
 
@@ -235,11 +235,11 @@ def render_home(series: list[Project]) -> str:
         "",
         (f"{intro} They're all free, and written for curious people aged 12 and up."),
         "",
-        "## Why build it yourself?",
+        "## Why Build It Yourself?",
         "",
         *HOME_WHY,
         "",
-        "## How to start",
+        "## How to Start",
         "",
         HOME_START,
         "",
@@ -255,7 +255,7 @@ def render_home(series: list[Project]) -> str:
                 f"- **[{p.name}]({p.site_url})**",
                 "",
                 (
-                    f"    {p.teaches}.{builds} "
+                    f"    {p.card} *Proper name: {p.teaches}.*{builds} "
                     f"[Build it yourself]({p.site_url}tutorial/) · [Source]({p.github_url})"
                 ),
                 "",
@@ -275,12 +275,17 @@ def render_home(series: list[Project]) -> str:
 
 # The opening of the hub's property-testing page: the idea, explained once.
 PROPERTY_INTRO = """\
+---
+title: "Property Testing"
+description: "How every project in the series is checked with property-based tests: one rule, tried on lots of inputs, with a property from each project."
+---
+
 # Property Testing
 
 Every project in the series is checked with **property-based tests**. Here's
 the idea, once, and then a list of where to see it in action.
 
-## The idea
+## The Idea
 
 Imagine you've built a vending machine. The usual way to check it: put in
 a pound, press B4, and see a packet of crisps drop out. That's an **example
@@ -304,11 +309,11 @@ goes wrong each time, until it's as simple as it can be. That boiling-down is
 called **shrinking**, and it's the best part: the smallest failing input
 usually points straight at the bug.
 
-In Python, the tester is a library called
-[Hypothesis](https://hypothesis.readthedocs.io/). Each project has a page
+In Python, the tester is a library (a bundle of ready-made code you can use)
+called [Hypothesis](https://hypothesis.readthedocs.io/). Each project has a page
 that walks through one of its properties, line by line.
 
-## A property from every project
+## A Property From Every Project
 
 In learning order, each with the rule its page walks through:
 

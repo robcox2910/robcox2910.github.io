@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from series.config import SERIES_FILE, Project, SeriesError, load_series
+from series.config import MAX_CARD_WORDS, SERIES_FILE, Project, SeriesError, load_series
 
 EXPECTED_COUNT = 19
 EXPECTED_NAMES = [
@@ -35,6 +35,7 @@ VALID_ENTRY = """\
     folder: {name}
     package: {name}
     teaches: Things
+    card: A friendly line about things.
     property: Things stay put
     builds_on: {builds_on}
 """
@@ -74,6 +75,12 @@ class TestRealSeries:
         by_name = {p.name: p for p in load_series()}
         assert by_name["PyDB"].site_url == "https://robcox2910.github.io/pydb/"
 
+    def test_every_card_is_short_and_ends_a_sentence(self) -> None:
+        """Each real card line is one short sentence, ending with a full stop."""
+        for project in load_series():
+            assert project.card.endswith("."), project.name
+            assert len(project.card.split()) <= MAX_CARD_WORDS, project.name
+
     def test_github_url(self) -> None:
         """PyDocDB's GitHub address uses its repo name, not its folder."""
         by_name = {p.name: p for p in load_series()}
@@ -96,6 +103,36 @@ class TestValidation:
         )
         with pytest.raises(SeriesError, match="missing: property"):
             load_series(_write(tmp_path, text))
+
+    def test_card_field_required(self, tmp_path: Path) -> None:
+        """A project without a card line is rejected, so no new project can skip it."""
+        text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]").replace(
+            "    card: A friendly line about things.\n", ""
+        )
+        with pytest.raises(SeriesError, match="missing: card"):
+            load_series(_write(tmp_path, text))
+
+    def test_blank_card_raises_series_error(self, tmp_path: Path) -> None:
+        """An empty card line is as bad as a missing one."""
+        text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]").replace(
+            "card: A friendly line about things.", 'card: "  "'
+        )
+        with pytest.raises(SeriesError, match="card"):
+            load_series(_write(tmp_path, text))
+
+    def test_long_card_raises_series_error(self, tmp_path: Path) -> None:
+        """A card line longer than MAX_CARD_WORDS words is rejected: cards stay short."""
+        long_line = " ".join(["word"] * (MAX_CARD_WORDS + 1)) + "."
+        text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]").replace(
+            "A friendly line about things.", long_line
+        )
+        with pytest.raises(SeriesError, match="words"):
+            load_series(_write(tmp_path, text))
+
+    def test_card_is_loaded(self, tmp_path: Path) -> None:
+        """The card line is read into the project."""
+        text = "projects:\n" + VALID_ENTRY.format(name="A", builds_on="[]")
+        assert load_series(_write(tmp_path, text))[0].card == "A friendly line about things."
 
     def test_duplicate_name_raises_series_error(self, tmp_path: Path) -> None:
         """Two projects with the same name are rejected."""
