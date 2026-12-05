@@ -39,12 +39,14 @@ from series.config import (
 )
 from series.glossary import GLOSSARY_FILE, Term, load_glossary, pages_for, render_glossary_page
 from series.render import (
+    LAYOUT_FILE,
     NEXT_HEADING,
     OVERRIDES_MAIN,
     TEMPLATES,
     TUTORIAL_PAGE,
     Rendered,
     apply_mkdocs_blocks,
+    layout,
     overrides_main,
     render,
     render_hub,
@@ -72,6 +74,7 @@ HUB_FILES = (
     "docs/robots.txt",
     "docs/sitemap_index.xml",
     OVERRIDES_MAIN,
+    LAYOUT_FILE,
 )
 HUB_REPO = f"{GITHUB_OWNER}.github.io"
 ROBOTS_TXT = "docs/robots.txt"
@@ -487,6 +490,7 @@ def _plan_hub(root: Path, series: list[Project]) -> dict[str, str]:
         ROBOTS_TXT: render_robots(series),
         SITEMAP_INDEX: render_sitemap_index(series),
         OVERRIDES_MAIN: overrides_main(),
+        LAYOUT_FILE: layout(),
     }
     readme = _read(root / "README.md") or "# Series home\n"
     for pattern, start, end, body in rendered.blocks["README.md"]:

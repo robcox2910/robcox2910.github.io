@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Custom social card layouts (layouts/series.yml) need Material 9.7 or later.
+  MATERIAL_VERSION: "9.8.*"
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,10 +34,15 @@ jobs:
           uv run pytest --cov-report=html:docs/coverage
       - name: Install cairo for social cards
         run: sudo apt-get update -q && sudo apt-get install -y -q libcairo2
+      - name: Cache social card fonts and images
+        uses: actions/cache@v5
+        with:
+          path: .cache/plugin/social
+          key: social-cards-${{ env.MATERIAL_VERSION }}-${{ hashFiles('layouts/series.yml') }}
       - name: Build docs
         env:
           SOCIAL_CARDS: "true"
-        run: uvx --from mkdocs==1.6.1 --with "mkdocs-material[imaging]==9.6.*" mkdocs build --strict -d site
+        run: uvx --from mkdocs==1.6.1 --with "mkdocs-material[imaging]==${MATERIAL_VERSION}" mkdocs build --strict -d site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

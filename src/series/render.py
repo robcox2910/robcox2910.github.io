@@ -10,9 +10,10 @@ The ``Rendered`` contract
 sync owns outright: ``LICENSE``, ``.pre-commit-config.yaml``,
 ``.github/workflows/ci.yml``, ``.github/workflows/docs.yml``,
 ``.github/workflows/release.yml`` (build on a ``vX.Y.Z`` tag, attach the files
-to a GitHub release and publish to PyPI through trusted publishing) and
+to a GitHub release and publish to PyPI through trusted publishing),
 ``overrides/main.html`` (the theme's ``custom_dir``, which carries the
-analytics script). When the
+analytics script) and ``layouts/series.yml`` (the social card design, which
+the theme block's ``social`` plugin reads from the build folder). When the
 repo has no ``mkdocs.yml`` it also holds a whole ``mkdocs.yml``, and when it
 has no ``docs/index.md`` it holds one made from the README, minus the
 series and docs blocks (the site's series nav already links the series).
@@ -32,7 +33,9 @@ series and docs blocks (the site's series nav already links the series).
   makes it the last thing on the page and replaces any hand-written
   ``## What's Next``. The sync only applies it to a tutorial that exists.
 * ``mkdocs.yml`` (only when the repo already has one): the theme and series
-  nav entries, pattern ``None``. They cannot be applied with
+  nav entries, pattern ``None``. The theme block carries the ``social``
+  plugin with the project's own ``card`` line (the hub's carries
+  ``HUB_CARD_LABEL`` instead), written as YAML so quotes are escaped. They cannot be applied with
   ``replace_block`` alone (the theme replaces a top-level mapping and the nav
   entry is indented), so apply them with ``apply_mkdocs_blocks(text, rendered)``.
 
@@ -52,17 +55,25 @@ plain ``^`` could never match. They are anchored to the whole heading:
 
 import json
 import re
+import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
 
+import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from series.blocks import BlockError, remove_block, upsert_section_block
 from series.claude_md import END as CLAUDE_END
 from series.claude_md import START as CLAUDE_START
-from series.config import GOATCOUNTER_CODE, HUB_DESCRIPTION, SITE_ROOT, Project
+from series.config import (
+    GOATCOUNTER_CODE,
+    HUB_CARD_LABEL,
+    HUB_DESCRIPTION,
+    SITE_ROOT,
+    Project,
+)
 
 TEMPLATES = Path(__file__).resolve().parent.parent.parent / "templates"
 HOME_URL = f"{SITE_ROOT}/"
@@ -92,6 +103,8 @@ URL_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 PLAIN_TITLE = re.compile(r"[\w .()&/-]+")
 OVERRIDES_MAIN = "overrides/main.html"
 RELEASE_WORKFLOW = ".github/workflows/release.yml"
+LAYOUT_FILE = "layouts/series.yml"
+LAYOUT_TEMPLATE = "layouts_series.yml"
 
 Block = tuple[str | None, str, str, str]
 
@@ -102,6 +115,20 @@ _env = Environment(  # noqa: S701 - the output is YAML and Markdown, never HTML
     trim_blocks=True,
     lstrip_blocks=True,
 )
+
+
+def yaml_str(text: str) -> str:
+    """Return ``text`` as a double-quoted YAML scalar, with any quotes escaped."""
+    dumped = yaml.safe_dump(text, default_style='"', allow_unicode=True, width=sys.maxsize)
+    return dumped.rstrip("\n")
+
+
+_env.filters["yaml_str"] = yaml_str
+
+
+def layout() -> str:
+    """Return the social card layout every site in the series uses."""
+    return (TEMPLATES / LAYOUT_TEMPLATE).read_text(encoding="utf-8")
 
 
 @dataclass
@@ -228,7 +255,7 @@ def _bodies(values: dict[str, Any]) -> _Bodies:
     return _Bodies(
         series=_template("readme_series.md.j2", **values).strip("\n"),
         docs=_template("readme_docs.md.j2", **values).strip("\n"),
-        theme=(TEMPLATES / "mkdocs_theme.yml").read_text(encoding="utf-8").strip("\n"),
+        theme=_template("mkdocs_theme.yml.j2", **values).strip("\n"),
         nav=_template("mkdocs_series_nav.yml.j2", **values).strip("\n"),
         standard=(TEMPLATES / "claude_standard.md").read_text(encoding="utf-8").strip("\n"),
     )
@@ -255,7 +282,14 @@ def render_hub(series: list[Project]) -> Rendered:
     keeps its own workflows and never gets the ``@v1`` caller files.
     """
     bodies = _bodies(
-        {"current": None, "series": series, "home_url": HOME_URL, "site_url": HOME_URL}
+        {
+            "current": None,
+            "series": series,
+            "home_url": HOME_URL,
+            "site_url": HOME_URL,
+            "card": "",
+            "label": HUB_CARD_LABEL,
+        }
     )
     nav_block = _indent(_marked(NAV_START, NAV_END, bodies.nav), DEFAULT_NAV_INDENT)
     return Rendered(
@@ -297,6 +331,8 @@ def render(project: Project, series: list[Project], repo_root: Path) -> Rendered
         "series": series,
         "home_url": HOME_URL,
         "site_url": project.site_url,
+        "card": project.card,
+        "label": "",
     }
     bodies = _bodies(values)
     theme_body, nav_body = bodies.theme, bodies.nav
@@ -314,6 +350,7 @@ def render(project: Project, series: list[Project], repo_root: Path) -> Rendered
             ".github/workflows/docs.yml": _template("docs.yml", coverage_report=coverage),
             RELEASE_WORKFLOW: _template("release.yml.j2", project=project),
             OVERRIDES_MAIN: overrides_main(),
+            LAYOUT_FILE: layout(),
         },
         blocks={
             "README.md": _readme_blocks(bodies),

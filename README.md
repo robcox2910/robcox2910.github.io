@@ -114,6 +114,19 @@ does the same for this repo.
   `docs.yml` installs cairo and sets it, so cards appear once `v1` points at a
   commit with that change. Because the theme block now holds `plugins:`, a
   project must not add its own `plugins` key; add the plugin to the template.
+- The card design is `layouts/series.yml`, which the sync owns in every repo
+  (the hub's copy is kept fresh by `series hub`); edit
+  `templates/layouts_series.yml`, never a repo's copy. The theme block passes
+  each project's `card` line from `series.yml` to the layout, so a project's
+  home card shows its name and that line; the hub's card shows
+  `HUB_CARD_LABEL` from `src/series/config.py` above the series name. Custom
+  layouts need Material 9.7 or later (`docs.yml` pins `MATERIAL_VERSION`).
+- The card fonts are downloaded from Google Fonts on the first build, then
+  cached in `.cache/plugin/social` (the workflow caches it, keyed on the
+  Material version and the layout file). To try the cards locally, install
+  cairo and run `SOCIAL_CARDS=true uvx --from mkdocs==1.6.1 --with
+  "mkdocs-material[imaging]==9.8.*" mkdocs build --strict`; add `.cache/` to
+  that repo's `.gitignore` (the sync doesn't own `.gitignore`).
 
 ### Publishing to PyPI
 
