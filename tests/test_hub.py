@@ -140,6 +140,13 @@ def test_property_page_lists_every_project_in_order() -> None:
         position = found + len(project.property)
 
 
+def test_property_page_has_front_matter() -> None:
+    """The property page has a title and description, like every page in the series."""
+    page = render_property_page(SERIES)
+    assert page.startswith('---\ntitle: "Property Testing"\ndescription: "')
+    assert "\n---\n\n# Property Testing\n" in page
+
+
 def test_hub_plan_includes_property_page(tmp_path: Path) -> None:
     """An empty hub (just mkdocs.yml and CLAUDE.md) is planned a property-testing page."""
     for name in ("mkdocs.yml", "CLAUDE.md"):

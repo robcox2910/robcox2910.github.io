@@ -35,6 +35,7 @@ projects:
     folder: pynew
     package: pynew
     teaches: Things
+    card: A friendly line about things.
     property: A rule.
     builds_on: []
     topics: {topics}
@@ -158,8 +159,8 @@ class TestHomePage:
         assert home.startswith("---\ndescription: ")
         assert HUB_DESCRIPTION in home
         assert "aged 12 and up" in home
-        assert "## How to start" in home
-        assert home.index("## How to start") < home.index("## Start here")
+        assert "## How to Start" in home
+        assert home.index("## How to Start") < home.index("## Start Here")
 
     def test_every_card_links_its_build_along_tutorial(self) -> None:
         """Each project's card points at the tutorial where you build a tiny version."""
@@ -167,6 +168,12 @@ class TestHomePage:
         assert "build-along tutorial" in home
         for p in SERIES:
             assert f"[Build it yourself]({p.site_url}tutorial/)" in home
+
+    def test_every_card_uses_its_plain_card_line(self) -> None:
+        """Each card leads with the plain-English card line, then the proper name."""
+        home = render_home(SERIES)
+        for p in SERIES:
+            assert f"    {p.card} *Proper name: {p.teaches}.*" in home
 
     def test_home_page_skips_the_jargon(self) -> None:
         """The pitch avoids words that put beginners off before they have started."""

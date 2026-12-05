@@ -16,7 +16,19 @@ import yaml
 SERIES_FILE = Path(__file__).resolve().parent.parent.parent / "series.yml"
 SITE_ROOT = "https://robcox2910.github.io"
 GITHUB_ROOT = "https://github.com/robcox2910"
-REQUIRED_FIELDS = ("name", "repo", "folder", "package", "teaches", "property", "builds_on")
+REQUIRED_FIELDS = (
+    "name",
+    "repo",
+    "folder",
+    "package",
+    "teaches",
+    "card",
+    "property",
+    "builds_on",
+)
+
+# A home-page card line is one short sentence; longer ones get cut down.
+MAX_CARD_WORDS = 20
 
 # Shown in search results and link previews for the series home page, and used
 # as the hub repo's GitHub description.
@@ -56,7 +68,11 @@ class Project:
         repo: GitHub repository name.
         folder: Checkout directory name next to the other projects.
         package: Python distribution name.
-        teaches: A short phrase saying what the project teaches.
+        teaches: A short phrase saying what the project teaches, for the
+            README tables in every repo.
+        card: One short, friendly sentence for the hub's home-page card, saying
+            what you build in words a 12-year-old knows. The loader insists on it;
+            the empty default only helps tests build a ``Project`` by hand.
         property: One line saying which property its property-testing page walks through.
         builds_on: Names of earlier projects this one uses.
         description: One sentence for search results, link previews and the
@@ -72,6 +88,7 @@ class Project:
     teaches: str
     property: str
     builds_on: tuple[str, ...]
+    card: str = ""
     description: str = ""
     topics: tuple[str, ...] = ()
 
@@ -91,6 +108,18 @@ class Project:
         return f"{GITHUB_ROOT}/{self.repo}"
 
 
+def _parse_card(label: str, value: object) -> str:
+    """Return a project's card line, or raise ``SeriesError`` if it is blank or too long."""
+    card = str(value or "").strip()
+    if not card:
+        msg = f"project {label} has an empty card line"
+        raise SeriesError(msg)
+    if len(card.split()) > MAX_CARD_WORDS:
+        msg = f"project {label} has a card line over {MAX_CARD_WORDS} words"
+        raise SeriesError(msg)
+    return card
+
+
 def _parse_project(entry: object) -> Project:
     """Turn one YAML entry into a ``Project``, or raise ``SeriesError``."""
     if not isinstance(entry, dict):
@@ -102,6 +131,7 @@ def _parse_project(entry: object) -> Project:
     if missing:
         msg = f"project {label} is missing: {', '.join(missing)}"
         raise SeriesError(msg)
+    card = _parse_card(label, fields["card"])
     topics = tuple(str(item) for item in fields.get("topics") or ())
     bad = [topic for topic in topics if not TOPIC.fullmatch(topic)]
     if bad:
@@ -118,6 +148,7 @@ def _parse_project(entry: object) -> Project:
         teaches=str(fields["teaches"]),
         property=str(fields["property"]),
         builds_on=tuple(str(item) for item in fields["builds_on"] or ()),
+        card=card,
         description=str(fields.get("description") or "").strip(),
         topics=topics,
     )

@@ -148,7 +148,7 @@ def test_cli_refuses_without_scratch_env(
 def test_home_page_shape() -> None:
     """The hub page groups the projects and has one card per project."""
     text = render_home(SERIES)
-    for heading in ("Start here", "Storage", "Systems", "Putting it together"):
+    for heading in ("Start Here", "Storage", "Systems", "Putting It Together"):
         assert f"## {heading}" in text
     assert text.count('<div class="grid cards"') == GROUPS
     for project in SERIES:

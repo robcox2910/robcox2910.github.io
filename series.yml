@@ -1,6 +1,8 @@
 # The list of projects in the "from scratch in Python" series, in learning order.
 # `folder` is the checkout directory, `repo` the GitHub repo name, `package` the
-# Python distribution name. `property` is the one-line rule the project's
+# Python distribution name. `teaches` is the short subject name for the README
+# tables; `card` is one friendly sentence (20 words at most) for the home-page card,
+# in words a 12-year-old knows. `property` is the one-line rule the project's
 # property-testing page walks through. `builds_on` may only name projects listed earlier.
 # `description` is the one-line pitch for search results, link previews and the
 # GitHub About box; `topics` are added after COMMON_TOPICS in src/series/config.py.
@@ -10,6 +12,7 @@ projects:
     folder: os_learning
     package: fromscratch-pyos
     teaches: Operating systems
+    card: "A pretend computer you can switch on and type into, run by a boss program like a school's head teacher."
     description: "Build your own operating system in Python: processes, CPU schedulers, virtual memory, a journaled filesystem and networking, explained for learners."
     topics: [operating-system, os, scheduling, virtual-memory, filesystem, simulator]
     property: "Every disk-arm policy serves each request exactly once, wherever the arm starts: nothing lost, nothing made up."
@@ -19,6 +22,7 @@ projects:
     folder: pebble-lang
     package: fromscratch-pebble
     teaches: Compilers and programming languages
+    card: "Your very own programming language, plus the translator (called a compiler) that turns your words into steps a computer follows."
     description: "Build your own programming language in Python: a lexer, parser, compiler and stack-based bytecode virtual machine, explained for learners."
     topics: [compiler, programming-language, interpreter, bytecode, virtual-machine, parser]
     property: "Whatever text you give `check`, it either says yes or raises a `PebbleError`, and never crashes."
@@ -28,6 +32,7 @@ projects:
     folder: pydb
     package: fromscratch-pydb
     teaches: Relational databases
+    card: "A database with tables you can ask questions, like a giant set of trading cards you can sort and search."
     description: "Build your own SQL database in Python: tables, joins, B-tree indexes, a query planner and transactions, explained for learners."
     topics: [database, sql, relational-database, btree, query-planner]
     property: "A table saved to its file comes back exactly as it went in: schema, rows, next ID and indexes."
@@ -37,6 +42,7 @@ projects:
     folder: pykv
     package: fromscratch-pykv
     teaches: Key-value stores
+    card: "A super-fast store that finds things by name, like looking up a friend's number in a phonebook."
     description: "Build your own key-value store in Python: get and set, expiring keys, persistence and atomic counters, explained for learners."
     topics: [key-value-store, database, cache, redis]
     property: "Whatever you save, loading gives back: the same keys, the same values, the same types."
@@ -46,6 +52,7 @@ projects:
     folder: pydocdb
     package: fromscratch-pydocdb
     teaches: Document databases
+    card: "A filing cabinet for information, where every index card can hold different facts from the one next to it."
     description: "Build your own document database in Python: collections, a MongoDB-style query language, indexes and aggregation, explained for learners."
     topics: [document-database, database, nosql, mongodb]
     property: "`find` gives exactly the documents a plain Python filter over the list would give."
@@ -55,6 +62,7 @@ projects:
     folder: pygraphdb
     package: fromscratch-pygraphdb
     teaches: Graph databases
+    card: "A map of who knows whom: dots for people, lines for friendships, so you can find your friends' friends."
     description: "Build your own graph database in Python: nodes, edges, traversal, shortest paths and a Cypher-like query language, explained for learners."
     topics: [graph-database, database, graph, cypher]
     property: "Breadth-first search visits every place you can reach, each once, and nowhere else."
@@ -64,6 +72,7 @@ projects:
     folder: pytsdb
     package: fromscratch-pytsdb
     teaches: Time-series databases
+    card: "A smart logbook for readings over time, like a weather station writing down the temperature every hour."
     description: "Build your own time-series database in Python: range queries, tags, downsampling and retention policies, explained for learners."
     topics: [time-series, time-series-database, database, metrics]
     property: "However you downsample, the buckets' counts and sums add up to the whole logbook's."
@@ -73,6 +82,7 @@ projects:
     folder: pyvecdb
     package: fromscratch-pyvecdb
     teaches: Vector databases
+    card: 'A "find me more like this" machine: it turns songs into lists of numbers and finds the closest ones.'
     description: "Build your own vector database in Python: distance metrics, nearest-neighbour search and metadata filtering, explained for learners."
     topics: [vector-database, database, similarity-search, embeddings, knn]
     property: "Top-k search finds vectors exactly as near as the k nearest you get by measuring every one and sorting them."
@@ -82,6 +92,7 @@ projects:
     folder: pycoldb
     package: fromscratch-pycoldb
     teaches: Column-family databases
+    card: "A spreadsheet that breaks the rules: each row picks its own columns, so there are no empty boxes."
     description: "Build your own column-family database in Python: keyspaces, column families, TTLs and tombstones like Cassandra, explained for learners."
     topics: [column-family, database, nosql, cassandra]
     property: "Compaction tidies up the files but never changes what a read returns."
@@ -91,6 +102,7 @@ projects:
     folder: pycrypt
     package: fromscratch-pycrypt
     teaches: Cryptography
+    card: "Secret codes and tamper-proof seals, from Julius Caesar's shifted letters to checks that prove a message wasn't changed."
     description: "Build your own cryptography toolkit in Python: hashing, classic ciphers, key derivation, HMAC and signatures, explained for learners."
     topics: [cryptography, hashing, encryption, hmac, security]
     property: "Decrypting with the same shift gives back exactly the text you encrypted."
@@ -100,6 +112,7 @@ projects:
     folder: pynet
     package: fromscratch-pynet
     teaches: Computer networking
+    card: "Telephones for computers: how one computer calls another, chats and hangs up, which is how the internet works."
     description: "Build your own networking library in Python: DNS, TCP, UDP, HTTP, WebSockets and SMTP over raw sockets, explained for learners."
     topics: [networking, tcp, http, dns, websocket, sockets]
     property: "However the bytes are cut up on the way, the receiver gets exactly the frames that were sent."
@@ -109,6 +122,7 @@ projects:
     folder: pyweb
     package: fromscratch-pyweb
     teaches: HTTP web servers
+    card: "The internet's post office: a program that reads the letters your browser sends and posts back web pages."
     description: "Build your own web server in Python: HTTP parsing, routing, templates and static files on top of PyNet, explained for learners."
     topics: [web-server, http, http-server, web-framework, routing]
     property: "Whatever request head you write out, reading it back gives the very same head."
@@ -118,6 +132,7 @@ projects:
     folder: pygit
     package: fromscratch-pygit
     teaches: Version control
+    card: "A time machine for your code, like Git: save snapshots of your files and go back whenever you like."
     description: "Build your own Git in Python: content hashing, trees, commits, branches, staging and diffs, explained for learners."
     topics: [git, version-control, vcs]
     property: "A file's fingerprint always matches Git's own rule: SHA-1 of `blob <size>`, a zero byte, then the file."
@@ -127,6 +142,7 @@ projects:
     folder: pysearch
     package: fromscratch-pysearch
     teaches: Search engines
+    card: "A search engine like a librarian who has read every book and knows straight away where each word appears."
     description: "Build your own search engine in Python: tokenizing, an inverted index, TF-IDF ranking and boolean queries, explained for learners."
     topics: [search-engine, full-text-search, inverted-index, tf-idf, information-retrieval]
     property: "A search finds exactly what reading every book by hand would find, with the same scores, in the same order."
@@ -136,6 +152,7 @@ projects:
     folder: pymq
     package: fromscratch-pymq
     teaches: Message queues
+    card: "A bakery counter for programs: some put messages down, others pick them up, and nobody has to wait."
     description: "Build your own message queue in Python: producers, consumers and a networked broker, explained for learners."
     topics: [message-queue, messaging, pub-sub, broker]
     property: "A saved queue loads back with every message, in the same delivery order."
@@ -145,6 +162,7 @@ projects:
     folder: pyllm
     package: fromscratch-pyllm
     teaches: Language models (the brain)
+    card: "A tiny version of the brain behind chatbots: it reads lots of text and learns to guess what comes next."
     description: "Build your own GPT in Python: autograd, attention, a Transformer, a tokenizer and training, explained for learners."
     topics: [llm, gpt, transformer, machine-learning, neural-network, deep-learning]
     property: "`backward()` gets the same slopes as nudging each number a little and measuring."
@@ -154,6 +172,7 @@ projects:
     folder: pyscheduler
     package: fromscratch-pyscheduler
     teaches: Job scheduling
+    card: "A timetable for computer jobs: it starts each one on time, once the jobs it waits for are done."
     description: "Build your own job scheduler in Python: cron schedules, dependencies, retries, crash recovery and a web UI, explained for learners."
     topics: [scheduler, job-scheduler, cron, workflow, automation]
     property: "Whatever values you list on a cron dial, parsing gives back exactly those values, and the fire times come out once each, in order."
@@ -163,6 +182,7 @@ projects:
     folder: pycpu
     package: fromscratch-pycpu
     teaches: Computers from logic gates
+    card: "A whole computer built like Lego from lots of one tiny brick: a simple switch called a NAND gate."
     description: "Build your own computer in Python from nothing but NAND gates: adders, an ALU, memory and a 16-bit CPU that runs Pebble, with a Cockpit to watch every gate."
     topics: [cpu, computer-architecture, logic-gates, nand, simulator, assembly]
     property: "Whatever state you start from, the gate engine and the fast engine agree on the whole machine after every step."
@@ -172,6 +192,7 @@ projects:
     folder: pystack
     package: fromscratch-pystack
     teaches: Full-stack integration
+    card: "Every project joined together, like the corridors of a school, so one Pebble program can use them all."
     description: "Every project in the series joined into one working platform, from the operating system up to the language model."
     topics: [full-stack, systems, integration]
     property: "Whatever a Pebble program stores with `kv_set`, the next run reads back exactly."
