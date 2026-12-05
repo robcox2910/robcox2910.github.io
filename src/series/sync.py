@@ -198,7 +198,10 @@ HOME_START = (
     "end, joins everything together.\n\n"
     "Every project also has a build-along tutorial. You write a tiny working version "
     "yourself, in plain Python, one small step at a time. Look for **Build it yourself** "
-    "on each card."
+    "on each card.\n\n"
+    'Each card gives the proper name for what that project builds, like "Relational '
+    "databases\". Don't worry if the words are new: every project explains them in "
+    "plain words."
 )
 
 

@@ -67,7 +67,7 @@ does the same for this repo.
   the repos. The hub repo is included.
 - Analytics: `GOATCOUNTER_CODE` in `src/series/config.py` adds the GoatCounter
   script through `overrides/main.html` (the theme's `custom_dir`), which the
-  sync writes into every project. One GoatCounter site counts all 18 sites;
+  sync writes into every project. One GoatCounter site counts every site in the series;
   pages are told apart by path. Clear the code to remove the script.
 - Social cards: the theme block turns on Material's `social` plugin only when
   `SOCIAL_CARDS` is set, so local `mkdocs serve` needs no cairo. The shared
