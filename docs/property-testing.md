@@ -35,14 +35,14 @@ that walks through one of its properties, line by line.
 
 In learning order, each with the rule its page walks through:
 
-- **[PyOS](https://robcox2910.github.io/py-os/property-testing/)**: Every disk-arm policy visits each cylinder it was asked for exactly once: nothing lost, nothing made up.
+- **[PyOS](https://robcox2910.github.io/py-os/property-testing/)**: Every disk-arm policy serves each request exactly once, wherever the arm starts: nothing lost, nothing made up.
 - **[Pebble](https://robcox2910.github.io/pebble-lang/property-testing/)**: Whatever text you give `check`, it either says yes or raises a `PebbleError`, and never crashes.
 - **[PyDB](https://robcox2910.github.io/pydb/property-testing/)**: A table saved to its file comes back exactly as it went in: schema, rows, next ID and indexes.
 - **[PyKV](https://robcox2910.github.io/pykv/property-testing/)**: Whatever you save, loading gives back: the same keys, the same values, the same types.
 - **[PyDocDB](https://robcox2910.github.io/pydoc-db/property-testing/)**: `find` gives exactly the documents a plain Python filter over the list would give.
 - **[PyGraphDB](https://robcox2910.github.io/pygraphdb/property-testing/)**: Breadth-first search visits every place you can reach, each once, and nowhere else.
 - **[PyTSDB](https://robcox2910.github.io/pytsdb/property-testing/)**: However you downsample, the buckets' counts and sums add up to the whole logbook's.
-- **[PyVecDB](https://robcox2910.github.io/pyvecdb/property-testing/)**: Top-k search finds the same nearest vectors as measuring every one and sorting them.
+- **[PyVecDB](https://robcox2910.github.io/pyvecdb/property-testing/)**: Top-k search finds vectors exactly as near as the k nearest you get by measuring every one and sorting them.
 - **[PyColDB](https://robcox2910.github.io/pycoldb/property-testing/)**: Compaction tidies up the files but never changes what a read returns.
 - **[PyCrypt](https://robcox2910.github.io/pycrypt/property-testing/)**: Decrypting with the same shift gives back exactly the text you encrypted.
 - **[PyNet](https://robcox2910.github.io/pynet/property-testing/)**: However the bytes are cut up on the way, the receiver gets exactly the frames that were sent.

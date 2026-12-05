@@ -21,6 +21,8 @@ Pick **PyOS** (a pretend computer you can switch on and type into) or **Pebble**
 
 Every project also has a build-along tutorial. You write a tiny working version yourself, in plain Python, one small step at a time. Look for **Build it yourself** on each card.
 
+Each card gives the proper name for what that project builds, like "Relational databases". Don't worry if the words are new: every project explains them in plain words.
+
 ## Start here
 
 <div class="grid cards" markdown>

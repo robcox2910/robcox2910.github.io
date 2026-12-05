@@ -12,7 +12,7 @@ projects:
     teaches: Operating systems
     description: "Build your own operating system in Python: processes, CPU schedulers, virtual memory, a journaled filesystem and networking, explained for learners."
     topics: [operating-system, os, scheduling, virtual-memory, filesystem, simulator]
-    property: "Every disk-arm policy visits each cylinder it was asked for exactly once: nothing lost, nothing made up."
+    property: "Every disk-arm policy serves each request exactly once, wherever the arm starts: nothing lost, nothing made up."
     builds_on: []
   - name: Pebble
     repo: pebble-lang
@@ -75,7 +75,7 @@ projects:
     teaches: Vector databases
     description: "Build your own vector database in Python: distance metrics, nearest-neighbour search and metadata filtering, explained for learners."
     topics: [vector-database, database, similarity-search, embeddings, knn]
-    property: "Top-k search finds the same nearest vectors as measuring every one and sorting them."
+    property: "Top-k search finds vectors exactly as near as the k nearest you get by measuring every one and sorting them."
     builds_on: []
   - name: PyColDB
     repo: pycoldb
