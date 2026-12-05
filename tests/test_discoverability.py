@@ -36,6 +36,8 @@ projects:
     package: pynew
     teaches: Things
     card: A friendly line about things.
+    tutorial: a tiny thing that keeps things.
+    tutorial_steps: 3
     property: A rule.
     builds_on: []
     topics: {topics}

@@ -19,7 +19,7 @@ A series of 19 projects that build real things from scratch, so you can see how 
 
 Pick **PyOS** (a pretend computer you can switch on and type into) or **Pebble** (your very own programming language) and have a play. After that, follow whatever sounds fun: each card says which projects it builds on. **PyStack**, at the very end, joins everything together.
 
-Every project also has a build-along tutorial. You write a tiny working version yourself, in plain Python, one small step at a time. Look for **Build it yourself** on each card.
+Every project also has a build-along tutorial. You write a tiny working version yourself, in plain Python, one small step at a time. Look for **Build it yourself** on each card, or see them all on the [Build It Yourself](tutorials.md) page.
 
 Each card says what you build in everyday words, then gives its proper name, like "Relational databases", so you know what to look up later. Don't worry if the proper names are new: every project explains them.
 
