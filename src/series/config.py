@@ -41,6 +41,10 @@ HUB_DESCRIPTION = (
     "databases, networking and a language model, explained for learners aged 12+."
 )
 
+# The line above the title on the hub's social card (the picture a link preview
+# shows). Project cards show their own name and `card` line instead.
+HUB_CARD_LABEL = "Build real software from scratch, one step at a time"
+
 # Every repo gets these GitHub topics before its own; GitHub allows 20 in all.
 COMMON_TOPICS = (
     "python",
