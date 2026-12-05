@@ -17,8 +17,19 @@ uv run series hub   # regenerate this repo's pages from series.yml
 
 `series.yml` is the single source of truth, and `templates/` holds the shared
 standard. `series sync` writes them into every project (LICENSE, workflows,
-pre-commit config, the README series and docs blocks, the CLAUDE.md standard
-and the mkdocs theme and series nav). When a sync changes a repo's
+pre-commit config, the README series and docs blocks, the CLAUDE.md standard,
+the mkdocs theme and series nav, and the "What's Next" block at the end of
+each `docs/tutorial.md`).
+
+The "What's Next" block sits between `<!-- series:next-tutorial:start -->` and
+`<!-- series:next-tutorial:end -->` and is always the last thing on the
+tutorial page. It points at the project's own docs, then at the next
+project's tutorial in `series.yml` order (using that project's `tutorial`
+line), then at the hub's tutorials page; the last project in `series.yml`
+gets an "end of the series" message instead. A hand-written
+`## What's Next` section in a tutorial is replaced by the block (the PR
+lists the lines it replaced), so put anything project-specific in
+`## Make It Better` instead. The sync never creates a missing tutorial. When a sync changes a repo's
 `pyproject.toml` it also runs `uv lock` there, so the PR carries a fresh
 `uv.lock` (CI installs with `--locked`). `series hub` does the same for this repo:
 the home page (`docs/index.md`), the property-testing page

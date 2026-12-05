@@ -26,6 +26,11 @@ series and docs blocks (the site's series nav already links the series).
   section whole (``Related projects ...`` and ``Documentation ...`` headings).
 * ``CLAUDE.md``: one entry, pattern ``None``, holding the standard. Hand the
   body to ``split_claude_md(text, body)``.
+* ``docs/tutorial.md``: one entry, pattern ``None``, holding the "What's
+  Next" section that ends every tutorial (see ``render_next_tutorial``).
+  Apply it with ``put_end_block(text, ..., heading=NEXT_HEADING)``, which
+  makes it the last thing on the page and replaces any hand-written
+  ``## What's Next``. The sync only applies it to a tutorial that exists.
 * ``mkdocs.yml`` (only when the repo already has one): the theme and series
   nav entries, pattern ``None``. They cannot be applied with
   ``replace_block`` alone (the theme replaces a top-level mapping and the nav
@@ -70,6 +75,11 @@ THEME_START = "# theme:start"
 THEME_END = "# theme:end"
 NAV_START = "# series-nav:start"
 NAV_END = "# series-nav:end"
+NEXT_START = "<!-- series:next-tutorial:start -->"
+NEXT_END = "<!-- series:next-tutorial:end -->"
+NEXT_HEADING = "## What's Next"
+TUTORIAL_PAGE = "docs/tutorial.md"
+TUTORIALS_URL = f"{SITE_ROOT}/tutorials/"
 SERIES_PATTERN = r"(?<=## )related projects\b[^\n]*$"
 DOCS_PATTERN = r"(?<=## )documentation[ \t]*$"
 
@@ -259,6 +269,26 @@ def render_hub(series: list[Project]) -> Rendered:
     )
 
 
+def render_next_tutorial(project: Project, series: list[Project]) -> str:
+    """Return the "What's Next" section that ends ``project``'s tutorial.
+
+    It points at the project's own docs, then at the next project's tutorial
+    in ``series.yml`` order, then at the hub's tutorials page. The last
+    project says the series is finished and links back to the tutorials page
+    and the series home instead. It holds no code blocks, because each
+    project's tutorial tests read every code block on the page.
+    """
+    position = [p.repo for p in series].index(project.repo)
+    following = series[position + 1] if position + 1 < len(series) else None
+    return _template(
+        "tutorial_next.md.j2",
+        project=project,
+        next=following,
+        tutorials_url=TUTORIALS_URL,
+        home_url=HOME_URL,
+    ).strip("\n")
+
+
 def render(project: Project, series: list[Project], repo_root: Path) -> Rendered:
     """Render the standard for ``project``; ``repo_root`` is only read, never written."""
     values: dict[str, Any] = {
@@ -288,6 +318,7 @@ def render(project: Project, series: list[Project], repo_root: Path) -> Rendered
         blocks={
             "README.md": _readme_blocks(bodies),
             "CLAUDE.md": [(None, CLAUDE_START, CLAUDE_END, bodies.standard)],
+            TUTORIAL_PAGE: [(None, NEXT_START, NEXT_END, render_next_tutorial(project, series))],
         },
         site_description=project.description,
     )
