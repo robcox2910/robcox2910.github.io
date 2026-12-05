@@ -143,7 +143,7 @@ projects:
     package: fromscratch-pysearch
     teaches: Search engines
     card: "A search engine like a librarian who has read every book and knows straight away where each word appears."
-    description: "Build your own search engine in Python: tokenizing, an inverted index, TF-IDF ranking and boolean queries, explained for learners."
+    description: "Build your own search engine in Python: tokenising, an inverted index, TF-IDF ranking and boolean queries, explained for learners."
     topics: [search-engine, full-text-search, inverted-index, tf-idf, information-retrieval]
     property: "A search finds exactly what reading every book by hand would find, with the same scores, in the same order."
     builds_on: []
@@ -163,7 +163,7 @@ projects:
     package: fromscratch-pyllm
     teaches: Language models (the brain)
     card: "A tiny version of the brain behind chatbots: it reads lots of text and learns to guess what comes next."
-    description: "Build your own GPT in Python: autograd, attention, a Transformer, a tokenizer and training, explained for learners."
+    description: "Build your own GPT in Python: autograd, attention, a Transformer, a tokeniser and training, explained for learners."
     topics: [llm, gpt, transformer, machine-learning, neural-network, deep-learning]
     property: "`backward()` gets the same slopes as nudging each number a little and measuring."
     builds_on: [Pebble]
