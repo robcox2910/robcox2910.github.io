@@ -161,6 +161,13 @@ class TestHomePage:
         assert "## How to start" in home
         assert home.index("## How to start") < home.index("## Start here")
 
+    def test_every_card_links_its_build_along_tutorial(self) -> None:
+        """Each project's card points at the tutorial where you build a tiny version."""
+        home = render_home(SERIES)
+        assert "build-along tutorial" in home
+        for p in SERIES:
+            assert f"[Build it yourself]({p.site_url}tutorial/)" in home
+
     def test_home_page_skips_the_jargon(self) -> None:
         """The pitch avoids words that put beginners off before they have started."""
         home = render_home(SERIES).lower()
