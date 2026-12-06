@@ -528,3 +528,84 @@ def test_sync_reports_a_broken_glossary(
     monkeypatch.setattr(sync_module, "GLOSSARY_FILE", bad)
     assert main(["sync", "--check"]) == FAILED
     assert "terms" in capsys.readouterr().err
+
+
+STALE_SHA = "a" * 40
+OPEN_PR_URL = "https://github.com/robcox2910/pydb/pull/7"
+
+
+def _branch_runner(calls: list[list[str]], *, remote_sha: str | None, open_pr: bool):
+    """Return a ``_run`` stand-in whose remote may already hold the sync branch.
+
+    ``remote_sha`` is the remote ``chore/series-standard`` tip (``None``: no such
+    branch); ``open_pr`` says whether GitHub lists an open pull request from it.
+    """
+    clone_repo = _repo_runner(calls)
+
+    def run(cmd: list[str], cwd: Path | None = None) -> str:
+        if cmd[:2] == ["git", "ls-remote"]:
+            calls.append(cmd)
+            if remote_sha is None:
+                return ""
+            return f"{remote_sha}\trefs/heads/{sync_module.BRANCH}\n"
+        if cmd[:2] == ["gh", "api"] and "/pulls?" in cmd[2]:
+            calls.append(cmd)
+            return f'[{{"html_url": "{OPEN_PR_URL}"}}]' if open_pr else "[]"
+        return clone_repo(cmd, cwd)
+
+    return run
+
+
+def _pushes(calls: list[list[str]]) -> list[list[str]]:
+    """Return the ``git push`` calls."""
+    return [c for c in calls if c[:2] == ["git", "push"]]
+
+
+class TestLeftoverSyncBranch:
+    """A merged sync PR's branch left on the remote must not block the next sync."""
+
+    def test_no_remote_branch_pushes_normally(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """With no remote branch, the push is a plain ``git push -u``."""
+        calls: list[list[str]] = []
+        monkeypatch.setattr(
+            sync_module, "_run", _branch_runner(calls, remote_sha=None, open_pr=False)
+        )
+        sync_module._sync_one(PYDB, SERIES, tmp_path, check=False)
+        assert _pushes(calls) == [["git", "push", "-u", "origin", sync_module.BRANCH]]
+        assert any(c[:3] == ["gh", "pr", "create"] for c in calls)
+
+    def test_stale_branch_without_open_pr_is_replaced_with_a_lease(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """A leftover branch with no open PR is force-pushed, leased on the tip it saw."""
+        calls: list[list[str]] = []
+        monkeypatch.setattr(
+            sync_module, "_run", _branch_runner(calls, remote_sha=STALE_SHA, open_pr=False)
+        )
+        sync_module._sync_one(PYDB, SERIES, tmp_path, check=False)
+        lease = f"--force-with-lease=refs/heads/{sync_module.BRANCH}:{STALE_SHA}"
+        assert _pushes(calls) == [["git", "push", lease, "-u", "origin", sync_module.BRANCH]]
+        (query,) = [c for c in calls if c[:2] == ["gh", "api"]]
+        assert query[2] == (
+            f"repos/robcox2910/{PYDB.repo}/pulls?head=robcox2910:{sync_module.BRANCH}&state=open"
+        )
+        assert "replacing the leftover" in capsys.readouterr().out
+        assert any(c[:3] == ["gh", "pr", "create"] for c in calls)
+
+    def test_branch_with_open_pr_is_left_alone_and_named(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """An open PR's branch is never clobbered: the repo fails, naming the PR."""
+        calls: list[list[str]] = []
+        monkeypatch.setattr(
+            sync_module, "_run", _branch_runner(calls, remote_sha=STALE_SHA, open_pr=True)
+        )
+        with pytest.raises(SyncError, match=OPEN_PR_URL):
+            sync_module._sync_one(PYDB, SERIES, tmp_path, check=False)
+        assert _pushes(calls) == []
+        assert not any(c[:3] == ["gh", "pr", "create"] for c in calls)

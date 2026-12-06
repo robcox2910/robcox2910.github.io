@@ -38,6 +38,14 @@ glossary (`docs/glossary.md`, from `glossary.yml`), the README blocks, the CLAUD
 mkdocs series nav. Never edit a marked block by hand; edit the source and
 re-run.
 
+Each sync PR comes from the `chore/series-standard` branch. `series about`
+turns on GitHub's "Automatically delete head branches", so merging the PR
+removes the branch. If an old one is still on GitHub anyway, the sync checks
+for an open pull request from it: with none, it replaces the leftover branch
+(a `--force-with-lease` push against the tip it just saw); with one, it leaves
+the branch alone and fails that repo, naming the open PR, so merge or close it
+and run again.
+
 ### Add a Project
 
 1. Start the new repo as a copy of an existing project. Then fix its
@@ -102,9 +110,12 @@ does the same for this repo.
   its GitHub About text. The sync owns `site_description`.
 - `uv run series about` sets every repo's GitHub description, website (its
   docs site) and topics (`COMMON_TOPICS` in `src/series/config.py`, then the
-  project's own `topics`). `--check` reports drift and changes nothing;
-  `--repo <repo>` limits it to one repo. It needs a `gh` login that can edit
-  the repos. The hub repo is included.
+  project's own `topics`), and turns on "Automatically delete head branches"
+  (`delete_branch_on_merge`), so a merged sync PR doesn't leave its branch
+  behind. `--check` reports drift and changes nothing (a setting that is off
+  counts); `--repo <repo>` limits it to one repo. It uses only `gh api` REST
+  calls and needs a `gh` login with admin rights on the repos. The hub repo is
+  included, so its merged feature branches are tidied away too.
 - Analytics: `GOATCOUNTER_CODE` in `src/series/config.py` adds the GoatCounter
   script through `overrides/main.html` (the theme's `custom_dir`), which the
   sync writes into every project. One GoatCounter site counts every site in the series;

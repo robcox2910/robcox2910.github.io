@@ -7,7 +7,7 @@ checkout), applies the standard on a branch, and opens a pull request;
 ``series hub`` regenerates the hub's own home page, README blocks, CLAUDE.md
 standard, mkdocs nav, property-testing page and tutorials page from ``series.yml``
 (``check_hub`` says what would change); ``series about`` sets each repo's GitHub description, website
-and topics.
+and topics, and turns on deleting head branches when a pull request merges.
 """
 
 import argparse
@@ -628,6 +628,51 @@ def _pr_body(result: SyncResult) -> str:
     return "\n".join([*lines, "", PR_TRAILER])
 
 
+def _remote_branch_sha(clone: Path) -> str | None:
+    """Return the tip of the remote sync branch, or ``None`` when the remote has none."""
+    listing = _run(["git", "ls-remote", "--heads", "origin", BRANCH], clone)
+    for line in listing.splitlines():
+        sha, _, ref = line.partition("\t")
+        if ref.strip() == f"refs/heads/{BRANCH}":
+            return sha.strip()
+    return None
+
+
+def _open_pr_urls(project: Project) -> list[str]:
+    """Return the URLs of open pull requests from the sync branch (REST, not GraphQL)."""
+    query = f"repos/{GITHUB_OWNER}/{project.repo}/pulls?head={GITHUB_OWNER}:{BRANCH}&state=open"
+    pulls = cast("list[dict[str, object]]", json.loads(_run(["gh", "api", query]) or "[]"))
+    return [str(pr.get("html_url", "")) for pr in pulls]
+
+
+def _push_branch(project: Project, clone: Path) -> None:
+    """Push the sync branch, replacing a leftover one whose pull request is closed.
+
+    A merged sync PR leaves ``chore/series-standard`` on the remote (unless
+    GitHub deletes head branches on merge, which ``series about`` turns on),
+    and a plain push of the fresh branch is then rejected. With no open PR the
+    old branch is stale, so it is force-pushed, leased on the exact tip just
+    seen so nothing pushed in between is lost. A branch with an open PR is
+    never touched: the repo fails and the PR is named.
+    """
+    remote_sha = _remote_branch_sha(clone)
+    if remote_sha is None:
+        _run(["git", "push", "-u", "origin", BRANCH], clone)
+        return
+    open_prs = _open_pr_urls(project)
+    if open_prs:
+        msg = (
+            f"{BRANCH} already has an open pull request ({', '.join(open_prs)}); "
+            "merge or close it, then re-run"
+        )
+        raise SyncError(msg)
+    print(  # noqa: T201
+        f"{project.repo}: replacing the leftover {BRANCH} branch (no open pull request)"
+    )
+    lease = f"--force-with-lease=refs/heads/{BRANCH}:{remote_sha}"
+    _run(["git", "push", lease, "-u", "origin", BRANCH], clone)
+
+
 def _sync_one(
     project: Project,
     series: list[Project],
@@ -668,7 +713,7 @@ def _sync_one(
         return False
     _run(["git", "add", "-A"], clone)
     _run(["git", "commit", "-m", f"{COMMIT_TITLE}\n\n{COMMIT_TRAILER}"], clone)
-    _run(["git", "push", "-u", "origin", BRANCH], clone)
+    _push_branch(project, clone)
     url = _run(
         [
             "gh", "pr", "create",
@@ -686,12 +731,18 @@ def _sync_one(
 
 @dataclass(frozen=True)
 class About:
-    """What a repo's GitHub "About" box should say."""
+    """What a repo's GitHub "About" box should say, and its branch clean-up setting.
+
+    ``delete_branch_on_merge`` is GitHub's "Automatically delete head branches":
+    on, a merged sync PR takes ``chore/series-standard`` with it, so the next
+    ``series sync`` can push a fresh one.
+    """
 
     repo: str
     description: str
     homepage: str
     topics: tuple[str, ...]
+    delete_branch_on_merge: bool = True
 
 
 def about_settings(series: list[Project]) -> list[About]:
@@ -713,11 +764,16 @@ def about_drift(want: About, have: dict[str, object]) -> list[str]:
         ("description", want.description, have.get("description") or ""),
         ("homepage", want.homepage, have.get("homepage") or ""),
         ("topics", sorted(want.topics), current),
+        (
+            "delete_branch_on_merge",
+            want.delete_branch_on_merge,
+            have.get("delete_branch_on_merge") is True,
+        ),
     ]
     return [name for name, wanted, actual in fields if wanted != actual]
 
 
-def _about_one(want: About, *, check: bool) -> bool:  # pragma: no cover
+def _about_one(want: About, *, check: bool) -> bool:
     """Check or set one repo's About box; return whether it differed."""
     path = f"repos/{GITHUB_OWNER}/{want.repo}"
     have = json.loads(_run(["gh", "api", path]))
@@ -733,6 +789,7 @@ def _about_one(want: About, *, check: bool) -> bool:  # pragma: no cover
             "gh", "api", "-X", "PATCH", path,
             "-f", f"description={want.description}",
             "-f", f"homepage={want.homepage}",
+            "-F", f"delete_branch_on_merge={str(want.delete_branch_on_merge).lower()}",
         ]
     )  # fmt: skip
     _run(
@@ -846,7 +903,7 @@ def main(argv: list[str] | None = None) -> int:
     hub.add_argument("--root", default=str(HUB_ROOT), help="the hub checkout (default: this one)")
     hub.set_defaults(run=_cmd_hub)
     about = commands.add_parser(
-        "about", help="set each repo's GitHub description, website and topics"
+        "about", help="set each repo's GitHub description, website, topics and branch clean-up"
     )
     about.add_argument("--check", action="store_true", help="report drift, change nothing")
     about.add_argument("--repo", help="only this GitHub repo name")
