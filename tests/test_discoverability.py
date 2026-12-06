@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+import series.sync as sync_module
 from series.config import (
     COMMON_TOPICS,
     HUB_DESCRIPTION,
@@ -252,17 +253,72 @@ class TestAbout:
         assert settings[1].homepage == SERIES[0].site_url
 
     def test_drift_names_each_differing_field(self) -> None:
-        """Empty GitHub fields differ in all three; topic order does not matter."""
+        """Empty GitHub fields differ in all four; topic order does not matter."""
         want = About("r", "Pitch", "https://x/", ("b", "a"))
         empty: dict[str, object] = {"description": None, "homepage": None, "topics": []}
         assert about_drift(want, empty) == [
             "description",
             "homepage",
             "topics",
+            "delete_branch_on_merge",
         ]
         same: dict[str, object] = {
             "description": "Pitch",
             "homepage": "https://x/",
             "topics": ["a", "b"],
+            "delete_branch_on_merge": True,
         }
         assert about_drift(want, same) == []
+
+
+class TestAboutDeleteBranch:
+    """``series about`` also turns on "Automatically delete head branches"."""
+
+    def test_every_repo_wants_merged_branches_deleted(self) -> None:
+        """The hub and every project delete head branches on merge."""
+        assert all(s.delete_branch_on_merge for s in about_settings(SERIES))
+
+    def test_setting_off_or_missing_is_drift(self) -> None:
+        """Off (or absent from GitHub's answer) is drift; on is not."""
+        want = About("r", "Pitch", "https://x/", ("a",))
+        have: dict[str, object] = {
+            "description": "Pitch",
+            "homepage": "https://x/",
+            "topics": ["a"],
+        }
+        assert about_drift(want, have) == ["delete_branch_on_merge"]
+        assert about_drift(want, {**have, "delete_branch_on_merge": False}) == [
+            "delete_branch_on_merge"
+        ]
+        assert about_drift(want, {**have, "delete_branch_on_merge": True}) == []
+
+    def test_apply_patches_the_setting_with_a_boolean(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The REST PATCH sends ``delete_branch_on_merge`` as a real JSON ``true``."""
+        calls: list[list[str]] = []
+        current = '{"description": "Pitch", "homepage": "https://x/", "topics": ["a"]}'
+
+        def run(cmd: list[str], cwd: Path | None = None) -> str:  # noqa: ARG001
+            calls.append(cmd)
+            return current
+
+        monkeypatch.setattr(sync_module, "_run", run)
+        want = About("r", "Pitch", "https://x/", ("a",))
+        assert sync_module._about_one(want, check=False) is False
+        (patch,) = [c for c in calls if "PATCH" in c]
+        assert "delete_branch_on_merge=true" in patch
+        assert patch[patch.index("delete_branch_on_merge=true") - 1] == "-F"
+
+    def test_check_changes_nothing(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """``--check`` reads the repo and reports drift without writing."""
+        calls: list[list[str]] = []
+
+        def run(cmd: list[str], cwd: Path | None = None) -> str:  # noqa: ARG001
+            calls.append(cmd)
+            return "{}"
+
+        monkeypatch.setattr(sync_module, "_run", run)
+        want = About("r", "Pitch", "https://x/", ("a",))
+        assert sync_module._about_one(want, check=True) is True
+        assert calls == [["gh", "api", "repos/robcox2910/r"]]
