@@ -139,6 +139,28 @@ does the same for this repo.
   "mkdocs-material[imaging]==9.8.*" mkdocs build --strict`; add `.cache/` to
   that repo's `.gitignore` (the sync doesn't own `.gitignore`).
 
+### Accessibility
+
+Every site shares one set of accessibility fixes for the Material theme, in
+`templates/overrides_accessibility.html`. The sync writes them into each
+project's `overrides/main.html` (the same file that carries GoatCounter), so
+edit the template, never a repo's copy, and run the full sync. They:
+
+- darken the grey used for code comments and operators in light mode, and
+  lighten the number and built-in name colours in dark mode, so all code text
+  reaches the 4.5:1 contrast WCAG asks for (`tests/test_accessibility.py`
+  checks every colour against Material's code backgrounds);
+- underline links in page text, so a link is not marked by colour alone;
+- show the version and star count in the header, and the footer's "Made with"
+  line, in colours that pass 4.5:1;
+- give the search box's dialog a name ("Search"), which screen readers need.
+
+Material itself labels every code block's copy button with an unnamed `<nav>`,
+which axe reports as `landmark-unique`; that needs a change in Material, so it
+is left alone here. Pages that use Mermaid diagrams should give each one an
+`accTitle` and `accDescr`, and a diagram drawn in a code block should have a
+sentence beside it that says the same thing in words.
+
 ### Publishing to PyPI
 
 - Every project publishes as `fromscratch-<name>` (the `package` field in

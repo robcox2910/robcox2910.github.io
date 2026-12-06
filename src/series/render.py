@@ -12,7 +12,7 @@ sync owns outright: ``LICENSE``, ``.pre-commit-config.yaml``,
 ``.github/workflows/release.yml`` (build on a ``vX.Y.Z`` tag, attach the files
 to a GitHub release and publish to PyPI through trusted publishing),
 ``overrides/main.html`` (the theme's ``custom_dir``, which carries the
-analytics script) and ``layouts/series.yml`` (the social card design, which
+shared accessibility fixes and the analytics script) and ``layouts/series.yml`` (the social card design, which
 the theme block's ``social`` plugin reads from the build folder). When the
 repo has no ``mkdocs.yml`` it also holds a whole ``mkdocs.yml``, and when it
 has no ``docs/index.md`` it holds one made from the README, minus the
@@ -105,6 +105,7 @@ OVERRIDES_MAIN = "overrides/main.html"
 RELEASE_WORKFLOW = ".github/workflows/release.yml"
 LAYOUT_FILE = "layouts/series.yml"
 LAYOUT_TEMPLATE = "layouts_series.yml"
+ACCESSIBILITY_TEMPLATE = "overrides_accessibility.html"
 
 Block = tuple[str | None, str, str, str]
 
@@ -142,12 +143,16 @@ class Rendered:
 
 
 def overrides_main(goatcounter: str = GOATCOUNTER_CODE) -> str:
-    """Return the theme override page, with the GoatCounter script when a code is set.
+    """Return the theme override page: accessibility fixes, plus GoatCounter when a code is set.
 
-    Material's ``analytics`` block is the hook for extra tracking scripts. With
-    no code the page only extends the base, so the site looks exactly as before.
+    The accessibility fixes (``templates/overrides_accessibility.html``) fill
+    Material's ``styles`` and ``scripts`` blocks and are always there; they are
+    copied as they are, because the page is itself a Jinja template that MkDocs
+    renders. Material's ``analytics`` block is the hook for extra tracking
+    scripts, so with no code there is no tracking at all.
     """
-    lines = ['{% extends "base.html" %}']
+    accessibility = (TEMPLATES / ACCESSIBILITY_TEMPLATE).read_text(encoding="utf-8")
+    lines = ['{% extends "base.html" %}', "", accessibility.rstrip("\n")]
     if goatcounter:
         lines += [
             "",

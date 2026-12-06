@@ -101,9 +101,11 @@ class TestAnalytics:
         assert "{% block analytics %}" in page
         assert "{{ super() }}" in page
 
-    def test_no_code_only_extends_the_base(self) -> None:
-        """With no code, the page changes nothing about the site."""
-        assert overrides_main("") == '{% extends "base.html" %}\n'
+    def test_no_code_has_no_analytics(self) -> None:
+        """With no code, the page loads no tracking script at all."""
+        page = overrides_main("")
+        assert "{% block analytics %}" not in page
+        assert "goatcounter" not in page
 
     def test_every_project_gets_the_override_page(self, tmp_path: Path) -> None:
         """The override page is a synced file, because the theme's custom_dir needs it."""
