@@ -199,6 +199,12 @@ HOME_PITCH = (
     "How does a chatbot write a sentence? Here you build each of those things yourself, "
     "one small step at a time, and find out."
 )
+HOME_TRY = (
+    "[Switch on an operating system in your browser]"
+    "(https://robcox2910.github.io/py-os/try/){ .md-button .md-button--primary }\n\n"
+    "Nothing to install. Run a program, hide a secret file, then crash the computer "
+    "and bring it back."
+)
 HOME_WHY = (
     (
         "- **It really works.** Every project runs. Switch on your own little operating "
@@ -274,6 +280,8 @@ def render_home(series: list[Project]) -> str:
         HOME_PITCH,
         "",
         (f"{intro} They're all free, and written for curious people aged 12 and up."),
+        "",
+        HOME_TRY,
         "",
         "## Why Build It Yourself?",
         "",

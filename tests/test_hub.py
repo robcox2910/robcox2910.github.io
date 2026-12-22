@@ -262,6 +262,12 @@ def test_tutorials_page_rejects_ungrouped_project() -> None:
         render_tutorials_page([*SERIES, newcomer])
 
 
+def test_home_page_offers_pyos_in_the_browser_first() -> None:
+    """The try-it button comes before the reasons, so a new reader can play at once."""
+    home = render_home(SERIES)
+    assert home.index("/py-os/try/") < home.index("## Why Build It Yourself?")
+
+
 def test_home_page_links_the_tutorials_page() -> None:
     """The home page's How to Start section points at the tutorials page."""
     home = render_home(SERIES)

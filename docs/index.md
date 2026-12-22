@@ -8,6 +8,10 @@ description: "Build real systems from scratch in Python: an operating system, a 
 
 A series of 19 projects that build real things from scratch, so you can see how they work. They're all free, and written for curious people aged 12 and up.
 
+[Switch on an operating system in your browser](https://robcox2910.github.io/py-os/try/){ .md-button .md-button--primary }
+
+Nothing to install. Run a program, hide a secret file, then crash the computer and bring it back.
+
 ## Why Build It Yourself?
 
 - **It really works.** Every project runs. Switch on your own little operating system and type commands into it, write a program in your own programming language, or ask your own database questions.
